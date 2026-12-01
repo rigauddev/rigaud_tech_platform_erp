@@ -3,7 +3,7 @@ tasks:
     title: Piloto de Suporte Técnico
     epic: EPIC-SUPPORT-PILOT
     module: support
-    status: in_progress
+    status: review
     dependencies: []
     started_at: "2026-11-30"
     documentation:
@@ -56,13 +56,14 @@ tasks:
       branch: feature/support-001-technical-support
       commits:
         - f0f945ef57ddfb0c7ca8d0597d38f24849909387
-      pull_request_develop: null
+        - ea4df5fa421fb58c708001e87faa75f6db82353b
+      pull_request_develop: 62
       merge_commit_develop: null
       pull_request_main: null
       merge_commit_main: null
       tag: null
-    commit: f0f945ef57ddfb0c7ca8d0597d38f24849909387
-    review_status: in_progress
+    commit: ea4df5fa421fb58c708001e87faa75f6db82353b
+    review_status: pending
 
   - id: RESTAURANT-006
     title: Cardápio Online
