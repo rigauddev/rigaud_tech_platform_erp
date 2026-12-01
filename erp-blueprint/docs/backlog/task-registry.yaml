@@ -54,13 +54,14 @@ tasks:
     git:
       repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
       branch: feature/support-001-technical-support
-      commits: []
+      commits:
+        - f0f945ef57ddfb0c7ca8d0597d38f24849909387
       pull_request_develop: null
       merge_commit_develop: null
       pull_request_main: null
       merge_commit_main: null
       tag: null
-    commit: null
+    commit: f0f945ef57ddfb0c7ca8d0597d38f24849909387
     review_status: in_progress
 
   - id: RESTAURANT-006
