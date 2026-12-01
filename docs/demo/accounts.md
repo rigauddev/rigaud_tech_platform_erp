@@ -6,6 +6,33 @@ Todas as contas criadas pela DOC-003 usam a senha:
 123456
 ```
 
+As contas são agrupadas por tenant e persona para facilitar testes de módulo.
+No ERP, a identidade do usuário continua vinculada a uma única empresa e
+filial ativa; o acesso a módulos deve ser controlado por papéis/permissões, não
+por cópias da mesma identidade.
+
+## Ferramentas Locais
+
+### PgAdmin
+
+Login da interface PgAdmin local:
+
+- URL: `http://localhost:5050`
+- Email: `admin@rigaud.tech`
+- Senha: `admin`
+
+Para registrar uma conexão ao PostgreSQL pela interface PgAdmin:
+
+- Host: `postgres`
+- Porta: `5432`
+- Banco: `rigaud_erp`
+- Usuário: `rigaud`
+- Senha: `rigaud`
+
+Essas credenciais são somente para desenvolvimento local e vêm de
+`.env.example`. Nunca reutilize os valores padrão em ambientes compartilhados
+ou de produção.
+
 ## Platform
 
 Tenant:
@@ -56,3 +83,16 @@ Contas:
 - `vendedor@demo.local`
 - `caixa@modacenter.demo`
 - `estoque@modacenter.demo`
+
+## Suporte
+
+Execute `make demo-support` depois de configurar `SUPPORT_SERVICE_TENANT_ID`
+com o UUID da Company `rigaud-platform` ativa.
+
+- Atendente Rigaud: `suporte@rigaudtech.com`
+- Administrador da conta empresarial: `admin@demo.local`
+- Solicitante da conta empresarial: `gerente@demo.local`
+- Cliente individual: `cliente.suporte@demo.local` (login pelo portal individual)
+
+Todas usam a senha demo `123456`. O seed não concede papel de suporte ao
+administrador da plataforma.

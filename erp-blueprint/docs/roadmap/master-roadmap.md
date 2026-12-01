@@ -143,3 +143,19 @@ No MVP, a equipe publica diariamente os pratos disponíveis e a quantidade comer
 - WAL e Point-in-Time Recovery.
 - Permissões avançadas.
 - Planos e cobrança SaaS.
+
+## Piloto Independente — Suporte Técnico Rigaud
+
+SUPPORT-001 foi iniciado por solicitação explícita do produto, sem alterar a
+ordem congelada do Core Inventory, Restaurante ou Loja. O escopo aprovado está
+em `docs/support/technical-support.md` e na ADR 0011:
+
+- contas de suporte para pessoas físicas e clientes empresariais;
+- usuários empresariais associados ao tenant ERP existente, sem membership
+  adicional de ERP;
+- fila por prioridade/categoria, roteamento por competência e carga, prazos
+  mensuráveis configurados por horas úteis;
+- conversa auditável, encaminhamento manual para WhatsApp e resumo registrado;
+- reparos, orçamento versionado e autorização por papel;
+- integração bidirecional WhatsApp, partes/estoque, pagamentos e IA/RAG/MCP
+  permanecem fora deste piloto.

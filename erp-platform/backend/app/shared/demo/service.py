@@ -2,13 +2,15 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time, timedelta
+from decimal import Decimal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.settings import settings
 from app.modules.auth.infrastructure.models import (
     AuthSessionModel,
     AuthUserModel,
@@ -64,6 +66,22 @@ from app.modules.restaurant.infrastructure.models import (
     RestaurantStaffModel,
     RestaurantTableModel,
 )
+from app.modules.support.infrastructure.models import (
+    SupportAccountMembershipModel,
+    SupportAgentSkillModel,
+    SupportBusinessHoursModel,
+    SupportCategoryModel,
+    SupportCustomerAccountModel,
+    SupportEquipmentModel,
+    SupportEstimateModel,
+    SupportIndividualIdentityModel,
+    SupportMessageModel,
+    SupportRepairUpdateModel,
+    SupportResponseTargetModel,
+    SupportStaffRoleModel,
+    SupportTicketAssignmentModel,
+    SupportTicketModel,
+)
 from app.modules.users.domain.entities import UserStatus
 from app.security.passwords import hash_password
 from app.shared.demo.data import (
@@ -88,6 +106,14 @@ from app.shared.demo.data import (
     RETAIL_WAREHOUSE_LOCATIONS,
     RETAIL_WAREHOUSE_ZONES,
     RETAIL_WAREHOUSES,
+    SUPPORT_BUSINESS_ACCOUNT_NAME,
+    SUPPORT_BUSINESS_ADMIN_EMAIL,
+    SUPPORT_BUSINESS_REQUESTER_EMAIL,
+    SUPPORT_BUSINESS_TICKET_TITLE,
+    SUPPORT_INDIVIDUAL_ACCOUNT_NAME,
+    SUPPORT_INDIVIDUAL_EMAIL,
+    SUPPORT_INDIVIDUAL_TICKET_TITLE,
+    SUPPORT_STAFF_EMAIL,
     DemoBranch,
     DemoCategory,
     DemoCompany,
@@ -117,6 +143,15 @@ class DemoSeedSummary:
     receiving_items: int = 0
     categories: int = 0
     products: int = 0
+    support_accounts: int = 0
+    support_individual_identities: int = 0
+    support_staff_roles: int = 0
+    support_categories: int = 0
+    support_tickets: int = 0
+    support_messages: int = 0
+    support_equipment: int = 0
+    support_repairs: int = 0
+    support_estimates: int = 0
     deleted_rows: int = 0
 
     def as_dict(self) -> dict[str, int | str]:
@@ -143,6 +178,15 @@ class DemoSeeder:
             "receiving_items": await self._count(ReceivingItemModel),
             "categories": await self._count(CategoryModel),
             "products": await self._count(ProductModel),
+            "support_accounts": await self._count(SupportCustomerAccountModel),
+            "support_individual_identities": await self._count(SupportIndividualIdentityModel),
+            "support_staff_roles": await self._count(SupportStaffRoleModel),
+            "support_categories": await self._count(SupportCategoryModel),
+            "support_tickets": await self._count(SupportTicketModel),
+            "support_messages": await self._count(SupportMessageModel),
+            "support_equipment": await self._count(SupportEquipmentModel),
+            "support_repairs": await self._count(SupportRepairUpdateModel),
+            "support_estimates": await self._count(SupportEstimateModel),
             "scenarios": {key: len(value) for key, value in DEMO_SCENARIOS.items()},
         }
 
@@ -279,7 +323,370 @@ class DemoSeeder:
             products=len(products),
         )
 
+    async def seed_support(self) -> DemoSeedSummary:
+        service_tenant_id = settings.support_service_tenant_id
+        if service_tenant_id is None:
+            raise ValueError(
+                "Configure SUPPORT_SERVICE_TENANT_ID before seeding support demo data."
+            )
+        service_company = await self.session.get(CompanyModel, service_tenant_id)
+        if (
+            service_company is None
+            or service_company.slug != PLATFORM_COMPANY.slug
+            or not service_company.is_active
+        ):
+            raise ValueError(
+                "SUPPORT_SERVICE_TENANT_ID must identify the active Rigaud platform company."
+            )
+
+        staff_data = next(user for user in PLATFORM_USERS if user.email == SUPPORT_STAFF_EMAIL)
+        staff_user = (await self._ensure_users(service_company, (staff_data,)))[0]
+        customer_company = await self._ensure_company(RESTAURANT_COMPANY)
+        business_users = await self._ensure_users(
+            customer_company,
+            tuple(
+                user
+                for user in RESTAURANT_USERS
+                if user.email in {SUPPORT_BUSINESS_ADMIN_EMAIL, SUPPORT_BUSINESS_REQUESTER_EMAIL}
+            ),
+        )
+        business_admin = next(
+            user for user in business_users if user.email == SUPPORT_BUSINESS_ADMIN_EMAIL
+        )
+        business_requester = next(
+            user for user in business_users if user.email == SUPPORT_BUSINESS_REQUESTER_EMAIL
+        )
+
+        business_account = await self._ensure_support_account(
+            service_tenant_id,
+            account_type="BUSINESS",
+            display_name=SUPPORT_BUSINESS_ACCOUNT_NAME,
+            erp_tenant_id=customer_company.id,
+        )
+        individual_account = await self._ensure_support_account(
+            service_tenant_id,
+            account_type="INDIVIDUAL",
+            display_name=SUPPORT_INDIVIDUAL_ACCOUNT_NAME,
+            erp_tenant_id=None,
+        )
+        individual_identity = (
+            await self.session.execute(
+                select(SupportIndividualIdentityModel).where(
+                    SupportIndividualIdentityModel.tenant_id == service_tenant_id,
+                    SupportIndividualIdentityModel.email == SUPPORT_INDIVIDUAL_EMAIL,
+                )
+            )
+        ).scalar_one_or_none()
+        if individual_identity is None:
+            individual_identity = SupportIndividualIdentityModel(
+                tenant_id=service_tenant_id,
+                customer_account_id=individual_account.id,
+                email=SUPPORT_INDIVIDUAL_EMAIL,
+                password_hash=self.password_hash,
+                display_name=SUPPORT_INDIVIDUAL_ACCOUNT_NAME,
+            )
+            self.session.add(individual_identity)
+        individual_identity.customer_account_id = individual_account.id
+        individual_identity.password_hash = self.password_hash
+        individual_identity.display_name = SUPPORT_INDIVIDUAL_ACCOUNT_NAME
+        individual_identity.is_active = True
+        await self.session.flush()
+
+        for user, role, can_view_history in (
+            (business_admin, "business_admin", True),
+            (business_requester, "business_requester", False),
+        ):
+            membership = (
+                await self.session.execute(
+                    select(SupportAccountMembershipModel).where(
+                        SupportAccountMembershipModel.tenant_id == service_tenant_id,
+                        SupportAccountMembershipModel.erp_user_id == user.id,
+                    )
+                )
+            ).scalar_one_or_none()
+            if membership is None:
+                membership = SupportAccountMembershipModel(
+                    tenant_id=service_tenant_id,
+                    customer_account_id=business_account.id,
+                    erp_user_id=user.id,
+                    erp_tenant_id=customer_company.id,
+                    role=role,
+                    can_view_account_history=can_view_history,
+                )
+                self.session.add(membership)
+            membership.customer_account_id = business_account.id
+            membership.erp_tenant_id = customer_company.id
+            membership.role = role
+            membership.can_view_account_history = can_view_history
+            membership.is_active = True
+
+        staff_role = (
+            await self.session.execute(
+                select(SupportStaffRoleModel).where(
+                    SupportStaffRoleModel.tenant_id == service_tenant_id,
+                    SupportStaffRoleModel.erp_user_id == staff_user.id,
+                )
+            )
+        ).scalar_one_or_none()
+        if staff_role is None:
+            staff_role = SupportStaffRoleModel(
+                tenant_id=service_tenant_id,
+                erp_user_id=staff_user.id,
+                erp_tenant_id=service_company.id,
+                role="support_agent",
+            )
+            self.session.add(staff_role)
+        staff_role.erp_tenant_id = service_company.id
+        staff_role.role = "support_agent"
+        staff_role.is_active = True
+        await self.session.flush()
+
+        categories: list[SupportCategoryModel] = []
+        for code, name in (("ERP", "Sistema ERP"), ("EQUIPMENT", "Equipamentos")):
+            category = (
+                await self.session.execute(
+                    select(SupportCategoryModel).where(
+                        SupportCategoryModel.tenant_id == service_tenant_id,
+                        SupportCategoryModel.code == code,
+                    )
+                )
+            ).scalar_one_or_none()
+            if category is None:
+                category = SupportCategoryModel(
+                    tenant_id=service_tenant_id,
+                    code=code,
+                    name=name,
+                )
+                self.session.add(category)
+            category.name = name
+            category.is_active = True
+            await self.session.flush()
+            categories.append(category)
+            skill = (
+                await self.session.execute(
+                    select(SupportAgentSkillModel).where(
+                        SupportAgentSkillModel.tenant_id == service_tenant_id,
+                        SupportAgentSkillModel.erp_user_id == staff_user.id,
+                        SupportAgentSkillModel.category_id == category.id,
+                    )
+                )
+            ).scalar_one_or_none()
+            if skill is None:
+                self.session.add(
+                    SupportAgentSkillModel(
+                        tenant_id=service_tenant_id,
+                        erp_user_id=staff_user.id,
+                        category_id=category.id,
+                    )
+                )
+
+        equipment = (
+            await self.session.execute(
+                select(SupportEquipmentModel).where(
+                    SupportEquipmentModel.tenant_id == service_tenant_id,
+                    SupportEquipmentModel.customer_account_id == individual_account.id,
+                    SupportEquipmentModel.serial_number == "DEMO-NOTEBOOK-001",
+                )
+            )
+        ).scalar_one_or_none()
+        if equipment is None:
+            equipment = SupportEquipmentModel(
+                tenant_id=service_tenant_id,
+                customer_account_id=individual_account.id,
+                description="Notebook Acer Aspire 5",
+                serial_number="DEMO-NOTEBOOK-001",
+            )
+            self.session.add(equipment)
+        equipment.description = "Notebook Acer Aspire 5"
+        equipment.status = "DIAGNOSIS"
+        await self.session.flush()
+
+        now = datetime.now(UTC)
+        business_ticket = await self._ensure_support_ticket(
+            tenant_id=service_tenant_id,
+            account_id=business_account.id,
+            category_id=categories[0].id,
+            title=SUPPORT_BUSINESS_TICKET_TITLE,
+            description="O cadastro de produto não salva a unidade de medida selecionada.",
+            priority="HIGH",
+            status="IN_PROGRESS",
+            requester_erp_user_id=business_requester.id,
+            assigned_to_user_id=staff_user.id,
+            created_by=business_requester.id,
+            system_area="Produtos",
+            equipment_id=None,
+            now=now,
+        )
+        individual_ticket = await self._ensure_support_ticket(
+            tenant_id=service_tenant_id,
+            account_id=individual_account.id,
+            category_id=categories[1].id,
+            title=SUPPORT_INDIVIDUAL_TICKET_TITLE,
+            description="O notebook não liga depois de uma queda de energia.",
+            priority="NORMAL",
+            status="AWAITING_ESTIMATE_APPROVAL",
+            requester_identity_id=individual_identity.id,
+            assigned_to_user_id=staff_user.id,
+            created_by=individual_identity.id,
+            system_area=None,
+            equipment_id=equipment.id,
+            now=now,
+        )
+
+        for ticket, account, requester_id, requester_kind, requester_body, staff_body in (
+            (
+                business_ticket,
+                business_account,
+                business_requester.id,
+                "erp",
+                "A unidade de medida desaparece ao salvar o produto.",
+                "Estamos verificando a validação do cadastro.",
+            ),
+            (
+                individual_ticket,
+                individual_account,
+                individual_identity.id,
+                "support_individual",
+                "O equipamento não apresenta luz ou som ao pressionar o botão.",
+                "O diagnóstico identificou uma possível falha na fonte. O orçamento está disponível para aprovação.",
+            ),
+        ):
+            await self._ensure_support_assignment(
+                service_tenant_id, account.id, ticket.id, staff_user.id
+            )
+            await self._ensure_support_message(
+                service_tenant_id,
+                account.id,
+                ticket.id,
+                requester_id,
+                requester_kind,
+                requester_body,
+            )
+            await self._ensure_support_message(
+                service_tenant_id,
+                account.id,
+                ticket.id,
+                staff_user.id,
+                "erp",
+                staff_body,
+            )
+
+        repair = (
+            await self.session.execute(
+                select(SupportRepairUpdateModel).where(
+                    SupportRepairUpdateModel.tenant_id == service_tenant_id,
+                    SupportRepairUpdateModel.ticket_id == individual_ticket.id,
+                    SupportRepairUpdateModel.stage == "DIAGNOSIS",
+                )
+            )
+        ).scalar_one_or_none()
+        if repair is None:
+            repair = SupportRepairUpdateModel(
+                tenant_id=service_tenant_id,
+                customer_account_id=individual_account.id,
+                ticket_id=individual_ticket.id,
+                equipment_id=equipment.id,
+                stage="DIAGNOSIS",
+                description="A fonte de alimentação precisa ser substituída.",
+                parts_note="Fonte compatível: aguardando aprovação do orçamento.",
+                created_by_id=staff_user.id,
+                created_by=staff_user.id,
+            )
+            self.session.add(repair)
+
+        estimate = (
+            await self.session.execute(
+                select(SupportEstimateModel).where(
+                    SupportEstimateModel.tenant_id == service_tenant_id,
+                    SupportEstimateModel.ticket_id == individual_ticket.id,
+                    SupportEstimateModel.version == 1,
+                )
+            )
+        ).scalar_one_or_none()
+        if estimate is None:
+            estimate = SupportEstimateModel(
+                tenant_id=service_tenant_id,
+                customer_account_id=individual_account.id,
+                ticket_id=individual_ticket.id,
+                version=1,
+                description="Substituição da fonte de alimentação e testes do equipamento.",
+                amount=Decimal("850.00"),
+                currency="BRL",
+                created_by_id=staff_user.id,
+                created_by=staff_user.id,
+            )
+            self.session.add(estimate)
+
+        for category, priority, target_minutes in (
+            (categories[0], "HIGH", 60),
+            (categories[1], "NORMAL", 240),
+        ):
+            target = (
+                await self.session.execute(
+                    select(SupportResponseTargetModel).where(
+                        SupportResponseTargetModel.tenant_id == service_tenant_id,
+                        SupportResponseTargetModel.category_id == category.id,
+                        SupportResponseTargetModel.priority == priority,
+                    )
+                )
+            ).scalar_one_or_none()
+            if target is None:
+                self.session.add(
+                    SupportResponseTargetModel(
+                        tenant_id=service_tenant_id,
+                        category_id=category.id,
+                        priority=priority,
+                        target_minutes=target_minutes,
+                        created_by=staff_user.id,
+                    )
+                )
+            else:
+                target.target_minutes = target_minutes
+
+        for weekday in range(5):
+            hours = (
+                await self.session.execute(
+                    select(SupportBusinessHoursModel).where(
+                        SupportBusinessHoursModel.tenant_id == service_tenant_id,
+                        SupportBusinessHoursModel.weekday == weekday,
+                        SupportBusinessHoursModel.window_index == 0,
+                    )
+                )
+            ).scalar_one_or_none()
+            if hours is None:
+                self.session.add(
+                    SupportBusinessHoursModel(
+                        tenant_id=service_tenant_id,
+                        weekday=weekday,
+                        window_index=0,
+                        opens_at=time(9),
+                        closes_at=time(17),
+                        created_by=staff_user.id,
+                    )
+                )
+            else:
+                hours.opens_at = time(9)
+                hours.closes_at = time(17)
+
+        await self.session.commit()
+        return DemoSeedSummary(
+            mode="support",
+            companies=2,
+            users=3,
+            memberships=3,
+            support_accounts=2,
+            support_individual_identities=1,
+            support_staff_roles=1,
+            support_categories=2,
+            support_tickets=2,
+            support_messages=4,
+            support_equipment=1,
+            support_repairs=1,
+            support_estimates=1,
+        )
+
     async def reset(self) -> DemoSeedSummary:
+        deleted_rows = await self._reset_support_demo_accounts()
         tenant_ids = (
             (
                 await self.session.execute(
@@ -290,7 +697,8 @@ class DemoSeeder:
             .all()
         )
         if not tenant_ids:
-            return DemoSeedSummary(mode="reset")
+            await self.session.commit()
+            return DemoSeedSummary(mode="reset", deleted_rows=deleted_rows)
 
         user_ids = (
             (
@@ -313,7 +721,6 @@ class DemoSeeder:
             .all()
         )
 
-        deleted_rows = 0
         deleted_rows += await self._delete_where(
             AuthSessionModel, AuthSessionModel.tenant_id.in_(tenant_ids)
         )
@@ -384,6 +791,182 @@ class DemoSeeder:
         deleted_rows += await self._delete_where(CompanyModel, CompanyModel.id.in_(tenant_ids))
         await self.session.commit()
         return DemoSeedSummary(mode="reset", deleted_rows=deleted_rows)
+
+    async def _ensure_support_account(
+        self,
+        tenant_id: UUID,
+        *,
+        account_type: str,
+        display_name: str,
+        erp_tenant_id: UUID | None,
+    ) -> SupportCustomerAccountModel:
+        account = (
+            await self.session.execute(
+                select(SupportCustomerAccountModel).where(
+                    SupportCustomerAccountModel.tenant_id == tenant_id,
+                    SupportCustomerAccountModel.account_type == account_type,
+                    SupportCustomerAccountModel.display_name == display_name,
+                )
+            )
+        ).scalar_one_or_none()
+        if account is None:
+            account = SupportCustomerAccountModel(
+                tenant_id=tenant_id,
+                account_type=account_type,
+                display_name=display_name,
+                erp_tenant_id=erp_tenant_id,
+            )
+            self.session.add(account)
+        account.display_name = display_name
+        account.erp_tenant_id = erp_tenant_id
+        account.is_active = True
+        await self.session.flush()
+        return account
+
+    async def _ensure_support_ticket(
+        self,
+        *,
+        tenant_id: UUID,
+        account_id: UUID,
+        category_id: UUID,
+        title: str,
+        description: str,
+        priority: str,
+        status: str,
+        requester_erp_user_id: UUID | None = None,
+        requester_identity_id: UUID | None = None,
+        assigned_to_user_id: UUID,
+        created_by: UUID,
+        system_area: str | None,
+        equipment_id: UUID | None,
+        now: datetime,
+    ) -> SupportTicketModel:
+        ticket = (
+            await self.session.execute(
+                select(SupportTicketModel).where(
+                    SupportTicketModel.tenant_id == tenant_id,
+                    SupportTicketModel.customer_account_id == account_id,
+                    SupportTicketModel.title == title,
+                )
+            )
+        ).scalar_one_or_none()
+        if ticket is None:
+            ticket = SupportTicketModel(
+                tenant_id=tenant_id,
+                customer_account_id=account_id,
+                category_id=category_id,
+                title=title,
+                description=description,
+                priority=priority,
+                created_by=created_by,
+            )
+            self.session.add(ticket)
+        ticket.category_id = category_id
+        ticket.title = title
+        ticket.description = description
+        ticket.priority = priority
+        ticket.status = status
+        ticket.requester_erp_user_id = requester_erp_user_id
+        ticket.requester_identity_id = requester_identity_id
+        ticket.assigned_to_user_id = assigned_to_user_id
+        ticket.system_area = system_area
+        ticket.equipment_id = equipment_id
+        ticket.created_at = now - timedelta(minutes=30)
+        ticket.first_response_at = now - timedelta(minutes=20)
+        ticket.first_response_due_at = now + timedelta(minutes=60 if priority == "HIGH" else 240)
+        ticket.updated_by = assigned_to_user_id
+        await self.session.flush()
+        return ticket
+
+    async def _ensure_support_assignment(
+        self,
+        tenant_id: UUID,
+        account_id: UUID,
+        ticket_id: UUID,
+        assigned_to_user_id: UUID,
+    ) -> None:
+        assignment = (
+            await self.session.execute(
+                select(SupportTicketAssignmentModel).where(
+                    SupportTicketAssignmentModel.tenant_id == tenant_id,
+                    SupportTicketAssignmentModel.ticket_id == ticket_id,
+                    SupportTicketAssignmentModel.assigned_to_user_id == assigned_to_user_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if assignment is None:
+            self.session.add(
+                SupportTicketAssignmentModel(
+                    tenant_id=tenant_id,
+                    customer_account_id=account_id,
+                    ticket_id=ticket_id,
+                    assigned_to_user_id=assigned_to_user_id,
+                    changed_by_user_id=assigned_to_user_id,
+                    reason="demo_seed",
+                )
+            )
+
+    async def _ensure_support_message(
+        self,
+        tenant_id: UUID,
+        account_id: UUID,
+        ticket_id: UUID,
+        actor_id: UUID,
+        actor_kind: str,
+        body: str,
+    ) -> None:
+        message = (
+            await self.session.execute(
+                select(SupportMessageModel).where(
+                    SupportMessageModel.tenant_id == tenant_id,
+                    SupportMessageModel.ticket_id == ticket_id,
+                    SupportMessageModel.actor_id == actor_id,
+                    SupportMessageModel.body == body,
+                )
+            )
+        ).scalar_one_or_none()
+        if message is None:
+            self.session.add(
+                SupportMessageModel(
+                    tenant_id=tenant_id,
+                    customer_account_id=account_id,
+                    ticket_id=ticket_id,
+                    actor_id=actor_id,
+                    actor_kind=actor_kind,
+                    body=body,
+                    is_internal=False,
+                    created_by=actor_id,
+                )
+            )
+
+    async def _reset_support_demo_accounts(self) -> int:
+        accounts = (
+            (
+                await self.session.execute(
+                    select(SupportCustomerAccountModel).where(
+                        SupportCustomerAccountModel.display_name.in_(
+                            (SUPPORT_BUSINESS_ACCOUNT_NAME, SUPPORT_INDIVIDUAL_ACCOUNT_NAME)
+                        )
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if not accounts:
+            return 0
+        service_tenant_id = settings.support_service_tenant_id
+        if service_tenant_id is None or any(
+            account.tenant_id != service_tenant_id for account in accounts
+        ):
+            raise ValueError(
+                "Set SUPPORT_SERVICE_TENANT_ID to the configured service tenant before resetting support demo data."
+            )
+        account_ids = [account.id for account in accounts]
+        return await self._delete_where(
+            SupportCustomerAccountModel,
+            SupportCustomerAccountModel.id.in_(account_ids),
+        )
 
     async def _ensure_company(self, data: DemoCompany) -> CompanyModel:
         company = (

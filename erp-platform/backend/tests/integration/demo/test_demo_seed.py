@@ -3,6 +3,7 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, func, select
 
+from app.core.settings import settings
 from app.database.session import async_session_factory
 from app.main import create_app
 from app.modules.auth.infrastructure.models import (
@@ -30,6 +31,25 @@ from app.modules.inventory.infrastructure.models import (
     WarehouseZoneModel,
 )
 from app.modules.products.infrastructure.models import ProductModel
+from app.modules.support.infrastructure.models import (
+    SupportAccountMembershipModel,
+    SupportAgentSkillModel,
+    SupportAttachmentModel,
+    SupportAuditEventModel,
+    SupportBusinessHoursModel,
+    SupportCategoryModel,
+    SupportCustomerAccountModel,
+    SupportEquipmentModel,
+    SupportEstimateDecisionModel,
+    SupportEstimateModel,
+    SupportIndividualIdentityModel,
+    SupportMessageModel,
+    SupportRepairUpdateModel,
+    SupportResponseTargetModel,
+    SupportStaffRoleModel,
+    SupportTicketAssignmentModel,
+    SupportTicketModel,
+)
 from app.security.passwords import verify_password
 from app.shared.demo.data import PLATFORM_SLUG, RESTAURANT_SLUG, RETAIL_SLUG
 from app.shared.demo.service import DemoSeeder
@@ -47,6 +67,23 @@ async def clean_demo_tables() -> None:
 
 
 async def _clean(session) -> None:
+    await session.execute(delete(SupportAuditEventModel))
+    await session.execute(delete(SupportEstimateDecisionModel))
+    await session.execute(delete(SupportEstimateModel))
+    await session.execute(delete(SupportRepairUpdateModel))
+    await session.execute(delete(SupportMessageModel))
+    await session.execute(delete(SupportAttachmentModel))
+    await session.execute(delete(SupportTicketAssignmentModel))
+    await session.execute(delete(SupportTicketModel))
+    await session.execute(delete(SupportEquipmentModel))
+    await session.execute(delete(SupportAccountMembershipModel))
+    await session.execute(delete(SupportIndividualIdentityModel))
+    await session.execute(delete(SupportAgentSkillModel))
+    await session.execute(delete(SupportStaffRoleModel))
+    await session.execute(delete(SupportResponseTargetModel))
+    await session.execute(delete(SupportBusinessHoursModel))
+    await session.execute(delete(SupportCategoryModel))
+    await session.execute(delete(SupportCustomerAccountModel))
     await session.execute(delete(AuthSessionModel))
     await session.execute(delete(UserMfaMethodModel))
     await session.execute(delete(MfaRecoveryCodeModel))
@@ -103,6 +140,15 @@ async def test_demo_seed_all_is_idempotent() -> None:
         "receiving_items": 4,
         "categories": 9,
         "products": 130,
+        "support_accounts": 0,
+        "support_individual_identities": 0,
+        "support_staff_roles": 0,
+        "support_categories": 0,
+        "support_tickets": 0,
+        "support_messages": 0,
+        "support_equipment": 0,
+        "support_repairs": 0,
+        "support_estimates": 0,
         "deleted_rows": 0,
     }
 
@@ -151,12 +197,79 @@ async def test_demo_seed_all_is_idempotent() -> None:
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-async def test_demo_reset_preserves_platform_tenant() -> None:
+async def test_demo_support_seed_is_idempotent_without_promoting_platform_admin(
+    monkeypatch,
+) -> None:
+    async with async_session_factory() as session:
+        await DemoSeeder(session).seed_platform()
+        platform = (
+            await session.execute(select(CompanyModel).where(CompanyModel.slug == PLATFORM_SLUG))
+        ).scalar_one()
+        monkeypatch.setattr(settings, "support_service_tenant_id", platform.id)
+        first = await DemoSeeder(session).seed_support()
+        second = await DemoSeeder(session).seed_support()
+        platform_admin = (
+            await session.execute(
+                select(AuthUserModel).where(
+                    AuthUserModel.tenant_id == platform.id,
+                    AuthUserModel.email == "platform@rigaudtech.com",
+                )
+            )
+        ).scalar_one()
+        platform_admin_id = platform_admin.id
+
+    assert first.as_dict() == second.as_dict()
+    assert first.support_accounts == 2
+    assert first.support_individual_identities == 1
+    assert first.support_staff_roles == 1
+    assert first.support_categories == 2
+    assert first.support_tickets == 2
+    assert first.support_messages == 4
+    assert first.support_equipment == 1
+    assert first.support_repairs == 1
+    assert first.support_estimates == 1
+    assert await count_rows(SupportCustomerAccountModel) == 2
+    assert await count_rows(SupportTicketModel) == 2
+    assert await count_rows(SupportMessageModel) == 4
+    assert await count_rows(SupportStaffRoleModel) == 1
+    assert await count_rows(SupportAccountMembershipModel) == 2
+    assert await count_rows(SupportAgentSkillModel) == 2
+    assert await count_rows(SupportResponseTargetModel) == 2
+    assert await count_rows(SupportBusinessHoursModel) == 5
+
+    async with async_session_factory() as session:
+        identity = (
+            await session.execute(
+                select(SupportIndividualIdentityModel).where(
+                    SupportIndividualIdentityModel.email == "cliente.suporte@demo.local"
+                )
+            )
+        ).scalar_one()
+        admin_staff_role = (
+            await session.execute(
+                select(SupportStaffRoleModel).where(
+                    SupportStaffRoleModel.erp_user_id == platform_admin_id
+                )
+            )
+        ).scalar_one_or_none()
+    assert verify_password("123456", identity.password_hash)
+    assert admin_staff_role is None
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_demo_reset_preserves_platform_tenant(monkeypatch) -> None:
     async with async_session_factory() as session:
         await DemoSeeder(session).seed_all()
+        platform = (
+            await session.execute(select(CompanyModel).where(CompanyModel.slug == PLATFORM_SLUG))
+        ).scalar_one()
+        monkeypatch.setattr(settings, "support_service_tenant_id", platform.id)
+        await DemoSeeder(session).seed_support()
         summary = await DemoSeeder(session).reset()
 
     assert summary.deleted_rows > 0
+    assert await count_rows(SupportCustomerAccountModel) == 0
 
     async with async_session_factory() as session:
         slugs = (

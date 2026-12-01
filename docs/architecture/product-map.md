@@ -59,6 +59,12 @@ RIGAUD TECH PLATFORM ERP
 │   ├── Bancos [Planejado]
 │   └── Fluxo de caixa [Planejado]
 │
+├── Suporte Técnico [Em desenvolvimento]
+│   ├── Chamados e fila por prioridade/categoria [Em desenvolvimento]
+│   ├── Contas de suporte individuais e empresariais [Em desenvolvimento]
+│   ├── Chat, histórico e relatórios [Em desenvolvimento]
+│   └── Reparos e aprovação de orçamento [Em desenvolvimento]
+│
 ├── Recursos Humanos [Futuro]
 │   ├── Funcionários [Futuro]
 │   ├── Departamentos [Futuro]
