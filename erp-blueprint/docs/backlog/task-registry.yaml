@@ -1,4 +1,70 @@
 tasks:
+  - id: SUPPORT-001
+    title: Piloto de Suporte Técnico
+    epic: EPIC-SUPPORT-PILOT
+    module: support
+    status: review
+    dependencies: []
+    started_at: "2026-11-30"
+    documentation:
+      - erp-blueprint/docs/adr/0011-support-accounts-and-service-tenant.md
+      - docs/support/technical-support.md
+      - docs/help/support/technical-support-pilot.md
+      - erp-blueprint/docs/academy/support/001-suporte-tecnico-piloto.md
+      - erp-platform/backend/app/modules/support/README.md
+      - erp-platform/backend/.env.example
+      - erp-platform/backend/.env.local.example
+      - erp-platform/backend/.env.production.example
+      - erp-platform/backend/.env.test.example
+      - .env.example
+      - docker-compose.yml
+      - erp-blueprint/MASTER_DEVELOPMENT_PROMPT.md
+      - AI_DEVELOPMENT_CHARTER.md
+      - erp-blueprint/docs/architecture/development-workflow.md
+      - docs/demo/overview.md
+      - docs/demo/accounts.md
+      - Makefile
+      - erp-platform/backend/app/shared/demo/data.py
+      - erp-platform/backend/app/shared/demo/service.py
+      - erp-platform/backend/app/shared/demo/cli.py
+      - docs/database/overview.md
+      - erp-blueprint/docs/backlog/master-backlog.md
+      - erp-blueprint/docs/roadmap/master-roadmap.md
+      - docs/architecture/product-map.md
+      - CHANGELOG.md
+      - docs/help/README.md
+      - erp-blueprint/docs/academy/README.md
+      - erp-blueprint/mkdocs.yml
+    academy:
+      - erp-blueprint/docs/academy/support/001-suporte-tecnico-piloto.md
+    tests:
+      - python -m pytest tests\\unit\\support -q
+      - docker compose --env-file .env.example exec -T -e APP_ENV=test -e DATABASE_URL=postgresql+psycopg://rigaud:rigaud@postgres:5432/rigaud_erp_test backend python -m pytest tests/integration/demo/test_demo_seed.py -q
+      - python -m ruff check --ignore EXE002 app\\shared\\demo\\service.py app\\shared\\demo\\data.py app\\shared\\demo\\cli.py tests\\integration\\demo\\test_demo_seed.py
+      - python -m ruff format --check app\\shared\\demo\\service.py app\\shared\\demo\\data.py app\\shared\\demo\\cli.py tests\\integration\\demo\\test_demo_seed.py
+      - python -m ruff check app\\modules\\support tests\\unit\\support app\\api\\v1\\router.py app\\core\\settings.py app\\exceptions\\handlers.py app\\shared\\messages\\catalog.py migrations\\env.py migrations\\versions\\0028_support_technical_support.py
+      - python -m ruff format --check app\\modules\\support tests\\unit\\support migrations\\versions\\0028_support_technical_support.py
+      - flutter analyze
+      - flutter test test\\support
+      - flutter build web
+      - uvx --from mkdocs mkdocs build -f erp-blueprint/mkdocs.yml
+      - python scripts\\check_task_compliance.py --task SUPPORT-001
+      - git diff --check
+    migration: 0028_support_technical_support
+    git:
+      repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
+      branch: feature/support-001-technical-support
+      commits:
+        - f0f945ef57ddfb0c7ca8d0597d38f24849909387
+        - ea4df5fa421fb58c708001e87faa75f6db82353b
+      pull_request_develop: 62
+      merge_commit_develop: null
+      pull_request_main: null
+      merge_commit_main: null
+      tag: null
+    commit: ea4df5fa421fb58c708001e87faa75f6db82353b
+    review_status: pending
+
   - id: RESTAURANT-006
     title: Cardápio Online
     epic: MVP Restaurante

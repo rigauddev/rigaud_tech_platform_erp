@@ -42,5 +42,49 @@ class AppRoutes {
       '/restaurant/sectors/$sectorId/edit';
   static const audit = '/audit';
   static const demo = '/demo';
+  static const supportLogin = '/support/login';
+  static const supportPortal = '/support/portal';
+  static const supportTicketCreate = '/support/tickets/new';
+  static const supportTeam = '/support/team';
+  static const supportManagement = '/support/management';
+  static const supportReports = '/support/reports';
+  static String get supportIndividualPortal => Uri(
+    path: supportPortal,
+    queryParameters: {'session': 'individual'},
+  ).toString();
+  static String supportCreateTicket({bool individual = false}) => Uri(
+    path: supportTicketCreate,
+    queryParameters: individual ? {'session': 'individual'} : null,
+  ).toString();
+  static String supportReport({
+    bool customer = false,
+    bool individual = false,
+  }) => Uri(
+    path: supportReports,
+    queryParameters:
+        {
+          if (customer) 'customer': 'true',
+          if (individual) 'session': 'individual',
+        }.isEmpty
+        ? null
+        : {
+            if (customer) 'customer': 'true',
+            if (individual) 'session': 'individual',
+          },
+  ).toString();
+  static String supportTicket(
+    String ticketId, {
+    bool staff = false,
+    bool individual = false,
+  }) => Uri(
+    path: '/support/tickets/$ticketId',
+    queryParameters:
+        {
+          if (staff) 'staff': 'true',
+          if (individual) 'session': 'individual',
+        }.isEmpty
+        ? null
+        : {if (staff) 'staff': 'true', if (individual) 'session': 'individual'},
+  ).toString();
   static const notFound = '/not-found';
 }

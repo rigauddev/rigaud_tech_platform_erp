@@ -18,6 +18,8 @@ async def run(action: str, password: str) -> dict[str, int | str]:
             return (await seeder.seed_restaurant()).as_dict()
         if action == "retail":
             return (await seeder.seed_retail()).as_dict()
+        if action == "support":
+            return (await seeder.seed_support()).as_dict()
         if action == "reset":
             return (await seeder.reset()).as_dict()
         if action == "status":
@@ -31,7 +33,16 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Seed Rigaud ERP demo environment.")
     parser.add_argument(
         "action",
-        choices=("all", "platform", "restaurant", "retail", "reset", "status", "scenarios"),
+        choices=(
+            "all",
+            "platform",
+            "restaurant",
+            "retail",
+            "support",
+            "reset",
+            "status",
+            "scenarios",
+        ),
         help="Demo dataset to apply.",
     )
     parser.add_argument(

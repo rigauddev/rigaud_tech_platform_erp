@@ -362,6 +362,20 @@ Regras:
 - Toda engine deve ser demonstrável pelo Demo Environment quando aplicável.
 - Kafka e Event Store permanecem planejados até tasks específicas.
 
+## Dados Demo E Fluxos De Tela
+
+- Toda Task que criar ou ampliar um módulo deve atualizar o seed compartilhado
+  com dados suficientes para demonstrar os fluxos entregues, sempre que a
+  funcionalidade for executável.
+- O seed do módulo deve ser idempotente, respeitar tenant/filial e incluir as
+  personas e permissões necessárias; não criar usuários duplicados por módulo
+  quando a mesma identidade ERP e seus papéis forem suficientes.
+- A documentação Academy do módulo deve incluir um fluxograma de navegação
+  (preferencialmente Mermaid), inventário das telas e descrição do objetivo,
+  ações e perfis autorizados de cada tela.
+- Atualizações de telas devem manter esse material de treinamento coerente com
+  a interface entregue. Não inventar fluxos de telas ainda não implementados.
+
 ## Git Flow
 
 Não desenvolver diretamente em `main` ou `develop`.

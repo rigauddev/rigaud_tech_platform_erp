@@ -4,6 +4,8 @@
 
 ### Added
 
+- SUPPORT-001: inicia piloto de suporte técnico com contas individuais/empresariais, isolamento por conta no tenant de serviço, roteamento por habilidade/carga, prazos configuráveis e fluxo de reparo; WhatsApp integrado por API permanece futuro.
+- SUPPORT-001: adiciona seed idempotente de demonstração para atendente, clientes empresarial e individual, fila de chamados, conversa, reparo e orçamento; `make demo-support` exige `SUPPORT_SERVICE_TENANT_ID` válido e não promove automaticamente o superusuário.
 - RESTAURANT-006: cardápio público responsivo por QR Code, publicado por filial/data/período/canal, com fuso local, filtros, fotos, disponibilidade e pré-visualização pela gestão de QR Codes, sem fluxo de pedidos ou checkout.
 - RESTAURANT-006: fluxo de pedidos documenta a sequência futura 007–011, pedidos de bebidas sem mesa, configuração do PDV por filial e limites de escopo; funcionalidades futuras permanecem identificadas como planejadas.
 - DOC-013: guia tecnico e operacional para compilar e testar o cliente Flutter desktop no Windows; registra que ainda nao existe instalador de usuario final.

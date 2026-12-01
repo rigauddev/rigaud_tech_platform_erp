@@ -840,6 +840,27 @@ MESSAGE_CATALOG: Final[dict[str, MessageDefinition]] = {
     "SERVICE_UNAVAILABLE": MessageDefinition(
         "SERVICE_UNAVAILABLE", 503, "Serviço temporariamente indisponível.", "error"
     ),
+    "SUPPORT_RESOURCE_NOT_FOUND": MessageDefinition(
+        "SUPPORT_RESOURCE_NOT_FOUND", 404, "Recurso de suporte não encontrado.", "warning"
+    ),
+    "SUPPORT_CONFLICT": MessageDefinition(
+        "SUPPORT_CONFLICT", 409, "A operação não pode ser concluída no estado atual.", "warning"
+    ),
+    "SUPPORT_ATTACHMENT_TOO_LARGE": MessageDefinition(
+        "SUPPORT_ATTACHMENT_TOO_LARGE", 413, "O anexo excede o limite permitido.", "warning"
+    ),
+    "SUPPORT_ATTACHMENT_TYPE_INVALID": MessageDefinition(
+        "SUPPORT_ATTACHMENT_TYPE_INVALID",
+        415,
+        "Tipo ou conteúdo de anexo não permitido.",
+        "warning",
+    ),
+    "SUPPORT_SERVICE_UNAVAILABLE": MessageDefinition(
+        "SUPPORT_SERVICE_UNAVAILABLE",
+        503,
+        "Serviço de suporte temporariamente indisponível.",
+        "error",
+    ),
 }
 
 

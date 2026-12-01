@@ -32,6 +32,13 @@ import '../../features/restaurant/presentation/restaurant_online_menu_screen.dar
 import '../../features/restaurant/presentation/restaurant_table_qr_codes_screen.dart';
 import '../../features/restaurant/data/restaurant_sector_remote_data_source.dart';
 import '../../features/splash/presentation/splash_screen.dart';
+import '../../features/support/presentation/support_login_screen.dart';
+import '../../features/support/presentation/support_portal_screen.dart';
+import '../../features/support/presentation/support_team_screen.dart';
+import '../../features/support/presentation/support_management_screen.dart';
+import '../../features/support/presentation/support_ticket_create_screen.dart';
+import '../../features/support/presentation/support_ticket_detail_screen.dart';
+import '../../features/support/presentation/support_reports_screen.dart';
 import '../../features/users/presentation/user_detail_screen.dart';
 import '../../features/users/presentation/user_form_screen.dart';
 import '../../features/users/presentation/user_list_screen.dart';
@@ -303,6 +310,49 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.demo,
         builder: (context, state) => const DemoDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportLogin,
+        builder: (context, state) => const SupportLoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportPortal,
+        builder: (context, state) => SupportPortalScreen(
+          individualSession:
+              state.uri.queryParameters['session'] == 'individual',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.supportTicketCreate,
+        builder: (context, state) => SupportTicketCreateScreen(
+          individualSession:
+              state.uri.queryParameters['session'] == 'individual',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.supportTeam,
+        builder: (context, state) => const SupportTeamScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportManagement,
+        builder: (context, state) => const SupportManagementScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportReports,
+        builder: (context, state) => SupportReportsScreen(
+          customerView: state.uri.queryParameters['customer'] == 'true',
+          individualSession:
+              state.uri.queryParameters['session'] == 'individual',
+        ),
+      ),
+      GoRoute(
+        path: '/support/tickets/:ticketId',
+        builder: (context, state) => SupportTicketDetailScreen(
+          ticketId: state.pathParameters['ticketId'] ?? '',
+          staffView: state.uri.queryParameters['staff'] == 'true',
+          individualSession:
+              state.uri.queryParameters['session'] == 'individual',
+        ),
       ),
       GoRoute(
         path: '${AppRoutes.audit}/:eventId',

@@ -22,6 +22,15 @@ Este documento deve ser lido antes de qualquer task, junto com `AGENTS.md`, `erp
 - Toda funcionalidade deve respeitar multi-tenant, filial ativa única, auditoria e feature flags quando aplicável.
 - Login sempre usa email e senha; tenant e filial são resolvidos pelo backend.
 - Todo módulo novo deve ser demonstrável no Demo Environment quando houver superfície funcional.
+- Toda Task que criar ou ampliar um módulo deve atualizar o seed demo com os
+  dados necessários para demonstrar os fluxos entregues; mantenha o seed
+  idempotente, isolado por tenant/filial e com as personas autorizadas.
+- A documentação Academy do módulo deve manter fluxograma de navegação,
+  inventário de telas e descrição do propósito, ações e perfis de acesso;
+  atualize esse material quando a interface mudar.
+- Identidades permanecem no escopo da empresa; use personas e permissões para
+  demonstrar módulos sem duplicar usuários quando não houver necessidade de
+  identidade separada.
 - Toda funcionalidade Flutter deve nascer preparada para Web, Android, iOS, Windows, Linux e macOS, preservando uma única base de código.
 - Toda nova entidade deve ser avaliada para QR Code, código de barras, auditoria completa, sincronização offline, eventos Kafka, operação multi-filial e compatibilidade SaaS/On-Premise, sem implementar recursos futuros fora do escopo.
 
@@ -99,6 +108,8 @@ Cada entrega deve atualizar:
 - mapa do produto quando status, modulo ou dependencia mudar;
 - Help Center, tutorial ou FAQ quando houver uso operacional pelo usuario;
 - Academy, quando houver aprendizado reutilizável;
+- seed demo e cenários demonstráveis para os fluxos implementados;
+- fluxograma de navegação, inventário e descrição das telas na Academy;
 - CHANGELOG;
 - Task Registry;
 - READMEs locais quando o módulo for afetado.
