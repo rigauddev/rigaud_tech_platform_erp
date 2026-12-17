@@ -148,9 +148,12 @@ No MVP, a equipe publica diariamente os pratos disponíveis e a quantidade comer
 
 SUPPORT-001 foi iniciado por solicitação explícita do produto, sem alterar a
 ordem congelada do Core Inventory, Restaurante ou Loja. O escopo aprovado está
-em `docs/support/technical-support.md` e na ADR 0011:
+em `docs/support/technical-support.md` e nas ADRs 0011 e 0012:
 
-- contas de suporte para pessoas físicas e clientes empresariais;
+- contas de suporte para pessoas físicas e clientes empresariais, cadastro
+  individual com email verificado e acesso empresarial concedido pelo
+  administrador a usuários ERP existentes;
+- catálogo público de serviços baseado em categorias de suporte;
 - usuários empresariais associados ao tenant ERP existente, sem membership
   adicional de ERP;
 - fila por prioridade/categoria, roteamento por competência e carga, prazos

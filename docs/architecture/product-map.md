@@ -61,7 +61,8 @@ RIGAUD TECH PLATFORM ERP
 │
 ├── Suporte Técnico [Em desenvolvimento]
 │   ├── Chamados e fila por prioridade/categoria [Em desenvolvimento]
-│   ├── Contas de suporte individuais e empresariais [Em desenvolvimento]
+│   ├── Catálogo público e cadastro individual com email verificado [Em desenvolvimento]
+│   ├── Acesso empresarial concedido por administrador [Em desenvolvimento]
 │   ├── Chat, histórico e relatórios [Em desenvolvimento]
 │   └── Reparos e aprovação de orçamento [Em desenvolvimento]
 │

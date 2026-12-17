@@ -253,6 +253,21 @@ async def test_demo_support_seed_is_idempotent_without_promoting_platform_admin(
             )
         ).scalar_one_or_none()
     assert verify_password("123456", identity.password_hash)
+    assert identity.email_verified_at is not None
+    async with async_session_factory() as session:
+        catalog = (
+            (
+                await session.execute(
+                    select(SupportCategoryModel).where(
+                        SupportCategoryModel.tenant_id == settings.support_service_tenant_id
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+    assert {item.code for item in catalog} == {"ERP", "EQUIPMENT"}
+    assert all(item.description for item in catalog)
     assert admin_staff_role is None
 
 

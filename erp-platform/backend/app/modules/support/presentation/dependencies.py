@@ -98,6 +98,8 @@ async def get_support_actor(
         )
         if identity is None:
             raise HTTPException(status_code=401, detail="Token inválido.")
+        if identity.email_verified_at is None:
+            raise HTTPException(status_code=401, detail="Email de suporte não verificado.")
         account = await repository.first(
             SupportCustomerAccountModel,
             tenant_id,

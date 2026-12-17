@@ -66,6 +66,23 @@ Glossário oficial do domínio Rigaud Tech Platform ERP.
 
 `Profile`: perfil funcional único do usuário, origem das permissões efetivas.
 
+## Suporte
+
+`Support Customer Account`: conta de suporte individual ou empresarial dentro
+do tenant de serviço Rigaud; não substitui `Company`.
+
+`Support Individual Identity`: credencial exclusiva do portal de suporte para
+pessoa física, sem acesso ao ERP e ativada após verificação de email.
+
+`Support Service Catalog`: catálogo público do piloto, composto por categorias
+ativas de suporte com descrições e direcionado à abertura de chamados.
+
+`Support Access Grant`: vínculo que um administrador empresarial concede a um
+usuário ERP ativo da própria empresa para atuar como solicitante no suporte.
+
+`Support Estimate`: versão auditável de orçamento vinculada a um chamado,
+elaborada e aprovada no ERP.
+
 ## Inventory
 
 `Inventory Engine`: engine compartilhada de estoque.

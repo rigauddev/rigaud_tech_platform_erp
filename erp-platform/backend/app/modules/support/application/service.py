@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -9,7 +9,13 @@ from fastapi import status
 from sqlalchemy import case, func
 
 from app.core.config import settings
+from app.modules.auth.application.mfa_services import (
+    DevelopmentEmailOtpSender,
+    OtpService,
+)
 from app.modules.auth.application.passwords import PasswordService
+from app.modules.auth.domain.exceptions import MfaProviderUnavailableError
+from app.modules.auth.domain.repositories import EmailOtpSender
 from app.modules.auth.infrastructure.models import AuthUserModel
 from app.modules.companies.infrastructure.models import CompanyModel
 from app.modules.support.domain.business_hours import (
@@ -64,10 +70,19 @@ ALLOWED_ATTACHMENT_TYPES = {
 
 
 class SupportService:
-    def __init__(self, repository: SQLAlchemySupportRepository, tenant_id: UUID) -> None:
+    def __init__(
+        self,
+        repository: SQLAlchemySupportRepository,
+        tenant_id: UUID,
+        *,
+        email_sender: EmailOtpSender | None = None,
+        otp_service: OtpService | None = None,
+    ) -> None:
         self.repo = repository
         self.tenant_id = tenant_id
         self.passwords = PasswordService()
+        self.email_sender = email_sender or DevelopmentEmailOtpSender()
+        self.otp_service = otp_service or OtpService()
 
     def _deny(self, message: str = "Permissão negada.") -> None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=message)
@@ -90,6 +105,11 @@ class SupportService:
         )
         if identity is None or not self.passwords.verify(password, identity.password_hash):
             raise AuthenticationAppError("AUTH_INVALID_CREDENTIALS")
+        if identity.email_verified_at is None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Confirme seu email antes de entrar no suporte.",
+            )
         account = await self.repo.first(
             SupportCustomerAccountModel,
             self.tenant_id,
@@ -111,6 +131,153 @@ class SupportService:
         )
         await self._save(identity)
         return identity
+
+    async def register_individual(self, email: str, display_name: str, password: str) -> None:
+        normalized_email = email.strip().lower()
+        normalized_name = display_name.strip()
+        if not normalized_name:
+            raise HTTPException(status_code=422, detail="Nome inválido.")
+        identity = await self.repo.first(
+            SupportIndividualIdentityModel,
+            self.tenant_id,
+            where=(func.lower(SupportIndividualIdentityModel.email) == normalized_email,),
+        )
+        now = datetime.now(UTC)
+
+        if identity is not None:
+            if (
+                not identity.is_active
+                or identity.email_verified_at is not None
+                or not self.passwords.verify(password, identity.password_hash)
+            ):
+                return
+            account = await self.repo.first(
+                SupportCustomerAccountModel,
+                self.tenant_id,
+                entity_id=identity.customer_account_id,
+                where=(
+                    SupportCustomerAccountModel.is_active.is_(True),
+                    SupportCustomerAccountModel.account_type == "INDIVIDUAL",
+                ),
+            )
+            if account is None:
+                return
+            last_sent_at = identity.email_verification_last_sent_at
+            if last_sent_at is not None:
+                if last_sent_at.tzinfo is None:
+                    last_sent_at = last_sent_at.replace(tzinfo=UTC)
+                if now - last_sent_at < timedelta(seconds=60):
+                    return
+        else:
+            try:
+                password_hash = self.passwords.hash(password)
+            except (TypeError, ValueError) as exc:
+                raise HTTPException(status_code=422, detail="Senha inválida.") from exc
+            account = SupportCustomerAccountModel(
+                tenant_id=self.tenant_id,
+                account_type="INDIVIDUAL",
+                display_name=normalized_name,
+            )
+            self.repo.session.add(account)
+            await self.repo.session.flush()
+            identity = SupportIndividualIdentityModel(
+                tenant_id=self.tenant_id,
+                customer_account_id=account.id,
+                email=normalized_email,
+                password_hash=password_hash,
+                display_name=normalized_name,
+            )
+
+        code = self.otp_service.generate()
+        identity.email_verification_code_hash = self.otp_service.hash_code(
+            code, salt=str(identity.id)
+        )
+        identity.email_verification_expires_at = now + timedelta(
+            seconds=settings.mfa_otp_expire_seconds
+        )
+        identity.email_verification_attempts = 0
+        self.repo.session.add(identity)
+        actor = SupportActor(
+            kind="support_individual",
+            actor_id=identity.id,
+            role=INDIVIDUAL,
+            customer_account_id=identity.customer_account_id,
+            email=identity.email,
+        )
+        await self._audit(
+            actor,
+            identity.customer_account_id,
+            "support.identity.registration_requested",
+            "identity",
+            identity.id,
+        )
+        await self._save(account, identity)
+
+        try:
+            await self.email_sender.send_code(normalized_email, code)
+        except MfaProviderUnavailableError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="O envio de email de verificação está indisponível.",
+            ) from exc
+        identity.email_verification_last_sent_at = datetime.now(UTC)
+        await self._save(identity)
+
+    async def verify_individual_email(self, email: str, code: str) -> None:
+        normalized_email = email.strip().lower()
+        identity = await self.repo.first(
+            SupportIndividualIdentityModel,
+            self.tenant_id,
+            where=(
+                func.lower(SupportIndividualIdentityModel.email) == normalized_email,
+                SupportIndividualIdentityModel.is_active.is_(True),
+            ),
+        )
+        now = datetime.now(UTC)
+        expires_at = identity.email_verification_expires_at if identity is not None else None
+        if expires_at is not None and expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=UTC)
+        if identity is None or identity.email_verified_at is not None:
+            raise HTTPException(status_code=422, detail="Código inválido ou expirado.")
+        if (
+            identity.email_verification_code_hash is None
+            or expires_at is None
+            or expires_at <= now
+            or identity.email_verification_attempts >= settings.mfa_otp_max_attempts
+        ):
+            raise HTTPException(status_code=422, detail="Código inválido ou expirado.")
+        if not self.otp_service.verify(
+            code,
+            salt=str(identity.id),
+            expected_hash=identity.email_verification_code_hash,
+        ):
+            identity.email_verification_attempts += 1
+            if identity.email_verification_attempts >= settings.mfa_otp_max_attempts:
+                identity.email_verification_code_hash = None
+                identity.email_verification_expires_at = None
+            await self._save(identity)
+            raise HTTPException(status_code=422, detail="Código inválido ou expirado.")
+
+        identity.email_verified_at = now
+        identity.email_verification_code_hash = None
+        identity.email_verification_expires_at = None
+        identity.email_verification_last_sent_at = None
+        identity.email_verification_attempts = 0
+        actor = SupportActor(
+            kind="support_individual",
+            actor_id=identity.id,
+            role=INDIVIDUAL,
+            customer_account_id=identity.customer_account_id,
+            email=identity.email,
+        )
+        await self._audit(
+            actor,
+            identity.customer_account_id,
+            "support.identity.email_verified",
+            "identity",
+            identity.id,
+        )
+        await self._save(identity)
 
     async def _account(self, account_id: UUID) -> SupportCustomerAccountModel:
         account = await self.repo.first(
@@ -353,12 +520,26 @@ class SupportService:
             order_by=(SupportCategoryModel.name,),
         )
 
+    async def list_public_services(self) -> list[SupportCategoryModel]:
+        return await self.repo.list(
+            SupportCategoryModel,
+            self.tenant_id,
+            where=(
+                SupportCategoryModel.is_active.is_(True),
+                SupportCategoryModel.description.is_not(None),
+            ),
+            order_by=(SupportCategoryModel.name,),
+        )
+
     async def create_category(
-        self, actor: SupportActor, code: str, name: str
+        self, actor: SupportActor, code: str, name: str, description: str | None = None
     ) -> SupportCategoryModel:
         self._require_lead(actor)
         category = SupportCategoryModel(
-            tenant_id=self.tenant_id, code=code.strip(), name=name.strip()
+            tenant_id=self.tenant_id,
+            code=code.strip(),
+            name=name.strip(),
+            description=description.strip() if description else None,
         )
         await self._audit(actor, None, "support.category.created", "category", category.id)
         return await self._save_and_return(category)
@@ -551,6 +732,7 @@ class SupportService:
             email=normalized_email,
             password_hash=password_hash,
             display_name=display_name.strip(),
+            email_verified_at=datetime.now(UTC),
         )
         await self._audit(
             actor, account.id, "support.identity.provisioned", "identity", identity.id
@@ -578,18 +760,78 @@ class SupportService:
         )
         if user is None:
             raise HTTPException(status_code=422, detail="Usuário ERP não encontrado.")
+        return await self._save_business_member(
+            actor,
+            account,
+            user,
+            role=role,
+            can_view_account_history=can_view_account_history,
+            event_name="support.account_member.linked",
+        )
+
+    async def invite_business_member(
+        self, actor: SupportActor, account_id: UUID, email: str
+    ) -> dict[str, object]:
+        if actor.role != BUSINESS_ADMIN or actor.customer_account_id != account_id:
+            self._not_found()
+        account = await self._account(account_id)
+        if (
+            account.account_type != "BUSINESS"
+            or account.erp_tenant_id is None
+            or actor.erp_tenant_id != account.erp_tenant_id
+        ):
+            self._not_found()
+        user = await self.repo.first(
+            AuthUserModel,
+            account.erp_tenant_id,
+            where=(
+                func.lower(AuthUserModel.email) == email.strip().lower(),
+                AuthUserModel.is_active.is_(True),
+                AuthUserModel.deleted_at.is_(None),
+            ),
+        )
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Não foi encontrado um usuário ativo desta empresa com esse email.",
+            )
+        return await self._save_business_member(
+            actor,
+            account,
+            user,
+            role=BUSINESS_REQUESTER,
+            can_view_account_history=False,
+            event_name="support.account_member.invited",
+        )
+
+    async def _save_business_member(
+        self,
+        actor: SupportActor,
+        account: SupportCustomerAccountModel,
+        user: AuthUserModel,
+        *,
+        role: str,
+        can_view_account_history: bool,
+        event_name: str,
+    ) -> dict[str, object]:
+        if account.erp_tenant_id is None:
+            self._not_found()
         existing = await self.repo.first(
             SupportAccountMembershipModel,
             self.tenant_id,
-            customer_account_id=account.id,
-            where=(SupportAccountMembershipModel.erp_user_id == erp_user_id,),
+            where=(SupportAccountMembershipModel.erp_user_id == user.id,),
         )
+        if existing is not None and existing.customer_account_id != account.id:
+            raise HTTPException(
+                status_code=409,
+                detail="Este usuário já está vinculado a outra conta de suporte.",
+            )
         if existing is None:
             membership = SupportAccountMembershipModel(
                 tenant_id=self.tenant_id,
                 customer_account_id=account.id,
-                erp_user_id=erp_user_id,
-                erp_tenant_id=erp_tenant_id,
+                erp_user_id=user.id,
+                erp_tenant_id=account.erp_tenant_id,
                 role=role,
                 can_view_account_history=can_view_account_history,
             )
@@ -598,9 +840,7 @@ class SupportService:
             existing.can_view_account_history = can_view_account_history
             existing.is_active = True
             membership = existing
-        await self._audit(
-            actor, account.id, "support.account_member.linked", "membership", membership.id
-        )
+        await self._audit(actor, account.id, event_name, "membership", membership.id)
         await self._save_and_return(membership)
         return {
             "id": membership.id,

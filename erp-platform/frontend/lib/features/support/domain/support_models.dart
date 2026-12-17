@@ -40,6 +40,22 @@ class SupportActor {
   final bool accountHistoryGranted;
   final String? customerAccountId;
 
+  bool get canCreateTickets => const {
+    'individual',
+    'business_requester',
+    'business_admin',
+    'business_manager',
+  }.contains(role);
+
+  bool get canViewReports =>
+      isStaff ||
+      accountHistoryGranted ||
+      const {
+        'individual',
+        'business_admin',
+        'business_requester',
+      }.contains(role);
+
   factory SupportActor.fromJson(SupportJson json) => SupportActor(
     actorId: _requiredString(json, 'actor_id'),
     actorKind: _requiredString(json, 'actor_kind'),
@@ -330,16 +346,19 @@ class SupportCategory {
     required this.id,
     required this.name,
     required this.code,
+    this.description,
   });
 
   final String id;
   final String name;
   final String code;
+  final String? description;
 
   factory SupportCategory.fromJson(SupportJson json) => SupportCategory(
     id: _requiredString(json, 'id'),
     name: _requiredString(json, 'name'),
     code: _requiredString(json, 'code'),
+    description: json['description'] as String?,
   );
 }
 

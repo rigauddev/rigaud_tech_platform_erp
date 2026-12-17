@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from uuid import uuid4
@@ -8,6 +8,9 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 
 from app.core.config import settings
+from app.core.environment import Environment
+from app.modules.auth.application.mfa_services import DevelopmentEmailOtpSender, OtpService
+from app.modules.auth.domain.exceptions import MfaProviderUnavailableError
 from app.modules.auth.infrastructure.models import AuthUserModel
 from app.modules.companies.infrastructure.models import CompanyMembershipModel
 from app.modules.support.application.service import SupportService
@@ -16,6 +19,7 @@ from app.modules.support.domain.business_hours import (
     add_business_minutes,
 )
 from app.modules.support.domain.permissions import (
+    BUSINESS_ADMIN,
     BUSINESS_APPROVER,
     BUSINESS_REQUESTER,
     INDIVIDUAL,
@@ -26,10 +30,12 @@ from app.modules.support.domain.permissions import (
 )
 from app.modules.support.infrastructure.models import (
     SupportAccountMembershipModel,
+    SupportAuditEventModel,
     SupportCategoryModel,
     SupportCustomerAccountModel,
     SupportEquipmentModel,
     SupportEstimateModel,
+    SupportIndividualIdentityModel,
     SupportMessageModel,
     SupportTicketModel,
 )
@@ -49,6 +55,9 @@ class FakeSession:
         self.added.extend(entities)
 
     async def commit(self) -> None:
+        return None
+
+    async def flush(self) -> None:
         return None
 
     async def refresh(self, entity) -> None:
@@ -91,6 +100,165 @@ def _individual(account_id=None, identity_id=None):
         role=INDIVIDUAL,
         customer_account_id=account_id or uuid4(),
     )
+
+
+class FakeEmailSender:
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, str]] = []
+
+    async def send_code(self, email: str, code: str) -> None:
+        self.sent.append((email, code))
+
+
+class UnavailableEmailSender:
+    async def send_code(self, email: str, code: str) -> None:
+        raise MfaProviderUnavailableError("mail unavailable")
+
+
+@pytest.mark.asyncio
+async def test_development_email_sender_reports_smtp_failure(monkeypatch):
+    monkeypatch.setattr(settings, "app_env", Environment.DEVELOPMENT)
+    monkeypatch.setattr(settings, "email_otp_dev_enabled", True)
+
+    def unavailable_smtp(*args, **kwargs):
+        raise OSError("smtp unavailable")
+
+    monkeypatch.setattr(
+        "app.modules.auth.application.mfa_services.smtplib.SMTP",
+        unavailable_smtp,
+    )
+    with pytest.raises(MfaProviderUnavailableError):
+        await DevelopmentEmailOtpSender().send_code("person@example.com", "123456")
+
+
+@pytest.mark.asyncio
+async def test_individual_registration_creates_pending_identity_and_sends_only_hashed_code():
+    tenant_id = uuid4()
+    repository = FakeRepository()
+    sender = FakeEmailSender()
+    service = SupportService(repository, tenant_id, email_sender=sender)
+
+    await service.register_individual(
+        "  Person@Example.com ",
+        "Pessoa Teste",
+        "strong-password1",
+    )
+
+    account = next(
+        entity
+        for entity in repository.session.added
+        if isinstance(entity, SupportCustomerAccountModel)
+    )
+    identity = next(
+        entity
+        for entity in repository.session.added
+        if isinstance(entity, SupportIndividualIdentityModel)
+    )
+    audit = next(
+        entity for entity in repository.session.added if isinstance(entity, SupportAuditEventModel)
+    )
+    assert account.account_type == "INDIVIDUAL"
+    assert identity.email == "person@example.com"
+    assert identity.email_verified_at is None
+    assert identity.email_verification_code_hash
+    assert identity.email_verification_code_hash != sender.sent[0][1]
+    assert sender.sent[0][0] == identity.email
+    assert audit.event_name == "support.identity.registration_requested"
+
+
+@pytest.mark.asyncio
+async def test_individual_email_verification_activates_identity_and_consumes_code():
+    tenant_id, account_id, identity_id = uuid4(), uuid4(), uuid4()
+    otp = OtpService()
+    code = "123456"
+    identity = SupportIndividualIdentityModel(
+        id=identity_id,
+        tenant_id=tenant_id,
+        customer_account_id=account_id,
+        email="person@example.com",
+        password_hash="hash",
+        display_name="Pessoa Teste",
+        email_verification_code_hash=otp.hash_code(code, salt=str(identity_id)),
+        email_verification_expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        email_verification_attempts=0,
+    )
+    repository = FakeRepository(first_by_model={SupportIndividualIdentityModel: identity})
+    service = SupportService(repository, tenant_id, otp_service=otp)
+
+    await service.verify_individual_email(identity.email, code)
+
+    assert identity.email_verified_at is not None
+    assert identity.email_verification_code_hash is None
+    assert identity.email_verification_expires_at is None
+    assert any(
+        isinstance(entity, SupportAuditEventModel)
+        and entity.event_name == "support.identity.email_verified"
+        for entity in repository.session.added
+    )
+
+
+@pytest.mark.asyncio
+async def test_verification_lockout_and_email_provider_failure_are_explicit(monkeypatch):
+    tenant_id, account_id, identity_id = uuid4(), uuid4(), uuid4()
+    monkeypatch.setattr(settings, "mfa_otp_max_attempts", 2)
+    otp = OtpService()
+    identity = SupportIndividualIdentityModel(
+        id=identity_id,
+        tenant_id=tenant_id,
+        customer_account_id=account_id,
+        email="person@example.com",
+        password_hash="hash",
+        display_name="Pessoa Teste",
+        email_verification_code_hash=otp.hash_code("123456", salt=str(identity_id)),
+        email_verification_expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        email_verification_attempts=0,
+    )
+    repository = FakeRepository(first_by_model={SupportIndividualIdentityModel: identity})
+    service = SupportService(repository, tenant_id, otp_service=otp)
+
+    for _ in range(2):
+        with pytest.raises(HTTPException) as error:
+            await service.verify_individual_email(identity.email, "000000")
+        assert error.value.status_code == 422
+
+    assert identity.email_verification_attempts == 2
+    assert identity.email_verification_code_hash is None
+
+    failing_service = SupportService(
+        FakeRepository(),
+        tenant_id,
+        email_sender=UnavailableEmailSender(),
+    )
+    with pytest.raises(HTTPException) as delivery_error:
+        await failing_service.register_individual(
+            "new@example.com",
+            "Nova Pessoa",
+            "strong-password1",
+        )
+    assert delivery_error.value.status_code == 503
+
+
+@pytest.mark.asyncio
+async def test_unverified_individual_cannot_authenticate():
+    tenant_id, account_id, identity_id = uuid4(), uuid4(), uuid4()
+    service = SupportService(FakeRepository(), tenant_id)
+    identity = SupportIndividualIdentityModel(
+        id=identity_id,
+        tenant_id=tenant_id,
+        customer_account_id=account_id,
+        email="person@example.com",
+        password_hash=service.passwords.hash("strong-password1"),
+        display_name="Pessoa Teste",
+        email_verified_at=None,
+        is_active=True,
+    )
+    repository = FakeRepository(first_by_model={SupportIndividualIdentityModel: identity})
+    service = SupportService(repository, tenant_id)
+
+    with pytest.raises(HTTPException) as error:
+        await service.authenticate_individual(identity.email, "strong-password1")
+
+    assert error.value.status_code == 403
 
 
 @pytest.mark.asyncio
@@ -226,6 +394,53 @@ async def test_business_support_link_does_not_create_an_erp_membership():
     assert not any(
         isinstance(entity, CompanyMembershipModel) for entity in repository.session.added
     )
+
+
+@pytest.mark.asyncio
+async def test_business_admin_can_grant_requester_access_only_inside_own_company():
+    service_tenant, erp_tenant, account_id, user_id = (
+        uuid4(),
+        uuid4(),
+        uuid4(),
+        uuid4(),
+    )
+    account = SimpleNamespace(
+        id=account_id,
+        account_type="BUSINESS",
+        erp_tenant_id=erp_tenant,
+        is_active=True,
+    )
+    user = SimpleNamespace(id=user_id, email="colaborador@example.com", display_name="Colaborador")
+    repository = FakeRepository(
+        first_by_model={
+            SupportCustomerAccountModel: account,
+            AuthUserModel: user,
+            SupportAccountMembershipModel: None,
+        }
+    )
+    service = SupportService(repository, service_tenant)
+    actor = SupportActor(
+        kind="erp",
+        actor_id=uuid4(),
+        role=BUSINESS_ADMIN,
+        customer_account_id=account_id,
+        erp_tenant_id=erp_tenant,
+    )
+
+    member = await service.invite_business_member(actor, account_id, user.email)
+
+    assert member["role"] == BUSINESS_REQUESTER
+    assert member["can_view_account_history"] is False
+    assert member["erp_tenant_id"] == erp_tenant
+    assert any(
+        isinstance(entity, SupportAuditEventModel)
+        and entity.event_name == "support.account_member.invited"
+        for entity in repository.session.added
+    )
+
+    with pytest.raises(HTTPException) as error:
+        await service.invite_business_member(actor, uuid4(), user.email)
+    assert error.value.status_code == 404
 
 
 @pytest.mark.asyncio

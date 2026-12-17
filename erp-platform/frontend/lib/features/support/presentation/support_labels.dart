@@ -10,9 +10,71 @@ class SupportLabels {
   String get loginTitle =>
       pt ? 'Acesse o Suporte Técnico' : 'Technical Support';
   String get loginDescription => pt
-      ? 'Entre com a identidade de suporte criada pela equipe Rigaud.'
-      : 'Sign in with the support identity provisioned by the Rigaud team.';
+      ? 'Entre com sua conta individual verificada por email.'
+      : 'Sign in with your individual account verified by email.';
+  String get services => pt ? 'Ver serviços' : 'Browse services';
+  String get serviceCatalogTitle =>
+      pt ? 'Serviços de suporte' : 'Support services';
+  String get serviceCatalogDescription => pt
+      ? 'Escolha o tipo de atendimento. O chamado e o acompanhamento ficam no ERP.'
+      : 'Choose a service. The ticket and its updates stay in the ERP.';
+  String get requestService =>
+      pt ? 'Solicitar atendimento/orçamento' : 'Request service/estimate';
+  String get createIndividualAccount =>
+      pt ? 'Criar conta individual' : 'Create individual account';
+  String get inviteBusinessMember =>
+      pt ? 'Convidar colaborador' : 'Invite coworker';
+  String get businessMemberEmail =>
+      pt ? 'Email do usuário ERP da empresa' : 'Company ERP user email';
+  String get businessMemberInviteHelp => pt
+      ? 'O usuário já precisa ter uma conta ERP ativa nesta empresa. O acesso ao suporte será concedido como solicitante.'
+      : 'The user must already have an active ERP account in this company. Support access will be granted as a requester.';
+  String get businessMemberInvited =>
+      pt ? 'Acesso ao suporte concedido.' : 'Support access granted.';
+  String get registerTitle =>
+      pt ? 'Criar conta de suporte' : 'Create support account';
+  String get verifyEmailTitle =>
+      pt ? 'Verifique seu email' : 'Verify your email';
+  String get verifyEmailDescription => pt
+      ? 'Enviamos um código de 6 dígitos para seu email. Informe-o para ativar sua conta.'
+      : 'We sent a 6-digit code to your email. Enter it to activate your account.';
+  String get verificationCode =>
+      pt ? 'Código de verificação' : 'Verification code';
+  String get sendVerificationCode =>
+      pt ? 'Enviar código' : 'Send verification code';
+  String get confirmEmail => pt ? 'Confirmar email' : 'Verify email';
+  String get resendCode => pt ? 'Reenviar código' : 'Resend code';
+  String get checkEmail => pt
+      ? 'Se o cadastro puder ser concluído, um código será enviado. Em desenvolvimento, consulte o Mailpit.'
+      : 'If registration can proceed, a code will be sent. In development, check Mailpit.';
+  String get emailVerified => pt
+      ? 'Email confirmado. Entre para continuar.'
+      : 'Email verified. Sign in to continue.';
+  String get alreadyHaveAccount =>
+      pt ? 'Já tenho uma conta' : 'I already have an account';
+  String get erpLogin => pt ? 'Entrar no ERP' : 'Sign in to ERP';
+  String get passwordRequirement => pt
+      ? 'Use de 8 a 72 caracteres, incluindo letras e números.'
+      : 'Use 8 to 72 characters, including letters and numbers.';
+  String get password => pt ? 'Senha' : 'Password';
+  String get confirmPassword => pt ? 'Confirmar senha' : 'Confirm password';
+  String get passwordMismatch =>
+      pt ? 'As senhas não conferem.' : 'Passwords do not match.';
+  String get verificationCodeLength =>
+      pt ? 'Informe o código de 6 dígitos.' : 'Enter the 6-digit code.';
+  String get ticketEstimateInfo => pt
+      ? 'O suporte analisa o pedido e, quando aplicável, envia o orçamento para aprovação neste ERP.'
+      : 'Support reviews the request and, when applicable, sends an estimate for approval in this ERP.';
   String get customerPortal => pt ? 'Portal do cliente' : 'Customer portal';
+  String get portalDescription => pt
+      ? 'Acompanhe suas solicitações e atualizações.'
+      : 'Track your requests and support updates.';
+  String get approverPortalTitle => pt
+      ? 'Orçamentos aguardando sua decisão'
+      : 'Estimates awaiting your decision';
+  String get approverPortalDescription => pt
+      ? 'Revise os resumos e registre sua decisão.'
+      : 'Review estimate summaries and record your decision.';
   String get teamWorkspace => pt ? 'Painel da Rigaud' : 'Rigaud workspace';
   String get teamManagement => pt ? 'Gestão do suporte' : 'Support management';
   String get team => pt ? 'Equipe' : 'Team';
@@ -182,8 +244,8 @@ class SupportLabels {
   String get logout => pt ? 'Sair do suporte' : 'Leave support';
   String get back => pt ? 'Voltar' : 'Back';
   String get businessLoginNotice => pt
-      ? 'Clientes empresariais: entre no ERP e abra Suporte técnico pelo menu.'
-      : 'Business customers: sign in to ERP, then open Technical support from the menu.';
+      ? 'Clientes empresariais: entre no ERP; o acesso ao suporte é por convite da empresa.'
+      : 'Business customers: sign in to ERP; support access is granted by company invitation.';
   String get noCategories => pt
       ? 'Não há categorias de suporte disponíveis.'
       : 'No support categories are available.';

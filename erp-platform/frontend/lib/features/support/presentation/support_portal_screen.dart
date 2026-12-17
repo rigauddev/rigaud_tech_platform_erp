@@ -76,16 +76,17 @@ class _SupportPortalScreenState extends ConsumerState<SupportPortalScreen> {
       title: labels.customerPortal,
       erpNavigation: !widget.individualSession,
       actions: [
-        TextButton.icon(
-          onPressed: () => context.go(
-            AppRoutes.supportReport(
-              customer: true,
-              individual: widget.individualSession,
+        if (_actor?.canViewReports == true)
+          TextButton.icon(
+            onPressed: () => context.go(
+              AppRoutes.supportReport(
+                customer: true,
+                individual: widget.individualSession,
+              ),
             ),
+            icon: const Icon(Icons.bar_chart_outlined),
+            label: Text(labels.reports),
           ),
-          icon: const Icon(Icons.bar_chart_outlined),
-          label: Text(labels.reports),
-        ),
         IconButton(
           tooltip: labels.refresh,
           onPressed: _loading ? null : _load,
@@ -115,27 +116,36 @@ class _SupportPortalScreenState extends ConsumerState<SupportPortalScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      labels.tickets,
+                      _actor?.role == 'business_approver'
+                          ? labels.approverPortalTitle
+                          : labels.tickets,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      labels.pt
-                          ? 'Acompanhe suas solicitações e atualizações.'
-                          : 'Track your requests and support updates.',
+                      _actor?.role == 'business_approver'
+                          ? labels.approverPortalDescription
+                          : labels.portalDescription,
                     ),
                   ],
                 ),
-                FilledButton.icon(
-                  onPressed: () => context.go(
-                    AppRoutes.supportCreateTicket(
-                      individual: widget.individualSession,
+                if (_actor?.canCreateTickets == true)
+                  FilledButton.icon(
+                    onPressed: () => context.go(
+                      AppRoutes.supportCreateTicket(
+                        individual: widget.individualSession,
+                      ),
                     ),
+                    icon: const Icon(Icons.add),
+                    label: Text(labels.newTicket),
                   ),
-                  icon: const Icon(Icons.add),
-                  label: Text(labels.newTicket),
-                ),
+                if (_actor?.role == 'business_admin')
+                  OutlinedButton.icon(
+                    onPressed: _loading ? null : () => _inviteMember(labels),
+                    icon: const Icon(Icons.person_add_alt_1),
+                    label: Text(labels.inviteBusinessMember),
+                  ),
               ],
             ),
             const SizedBox(height: 20),
@@ -167,7 +177,7 @@ class _SupportPortalScreenState extends ConsumerState<SupportPortalScreen> {
                     ),
                 ],
               )
-            else if (_tickets.isEmpty)
+            else if (_tickets.isEmpty && _actor?.role != 'business_approver')
               SupportCard(
                 child: Column(
                   children: [
@@ -228,7 +238,7 @@ class _SupportPortalScreenState extends ConsumerState<SupportPortalScreen> {
         ],
       ),
     );
-    if (accepted != true) return;
+    if (accepted != true || !mounted) return;
     try {
       final baseApi = ref.read(supportApiProvider);
       final api = widget.individualSession
@@ -247,6 +257,69 @@ class _SupportPortalScreenState extends ConsumerState<SupportPortalScreen> {
           ),
         );
       }
+    }
+  }
+
+  Future<void> _inviteMember(SupportLabels labels) async {
+    final accountId = _actor?.customerAccountId;
+    if (accountId == null) return;
+    final emailController = TextEditingController();
+    final email = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(labels.inviteBusinessMember),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(labels.businessMemberInviteHelp),
+            const SizedBox(height: 12),
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(
+                labelText: labels.businessMemberEmail,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(labels.cancel),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(context, emailController.text.trim()),
+            child: Text(labels.inviteBusinessMember),
+          ),
+        ],
+      ),
+    );
+    emailController.dispose();
+    if (email == null || !mounted) return;
+    if (!email.contains('@')) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(labels.invalidEmail)));
+      return;
+    }
+    try {
+      await ref
+          .read(supportApiProvider)
+          .forErpSession()
+          .inviteBusinessMember(accountId: accountId, email: email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(labels.businessMemberInvited)));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(supportErrorMessage(error, labels.unknownError)),
+        ),
+      );
     }
   }
 }
@@ -276,31 +349,84 @@ class _PendingEstimates extends StatelessWidget {
           Text(labels.noPendingEstimates)
         else
           ...estimates.map(
-            (estimate) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(estimate.title),
-              subtitle: Text(
-                '${estimate.description}\n${estimate.currency} ${estimate.amount.toStringAsFixed(2)} · v${estimate.version}',
-              ),
-              isThreeLine: true,
-              trailing: Wrap(
-                spacing: 4,
-                children: [
-                  IconButton(
-                    tooltip: labels.approve,
-                    onPressed: () => onDecision(estimate, 'APPROVED'),
-                    icon: const Icon(Icons.check_circle_outline),
-                  ),
-                  IconButton(
-                    tooltip: labels.reject,
-                    onPressed: () => onDecision(estimate, 'REJECTED'),
-                    icon: const Icon(Icons.cancel_outlined),
-                  ),
-                ],
+            (estimate) => Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: _PendingEstimateTile(
+                estimate: estimate,
+                labels: labels,
+                onDecision: onDecision,
               ),
             ),
           ),
       ],
+    ),
+  );
+}
+
+class _PendingEstimateTile extends StatelessWidget {
+  const _PendingEstimateTile({
+    required this.estimate,
+    required this.labels,
+    required this.onDecision,
+  });
+
+  final SupportPendingEstimate estimate;
+  final SupportLabels labels;
+  final void Function(SupportPendingEstimate, String) onDecision;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: const Color(0xFFFAFBFC),
+      border: Border.all(color: const Color(0xFFE4E7EC)),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            estimate.title,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          if (estimate.description.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(estimate.description),
+          ],
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _Tag(
+                '${estimate.currency} ${estimate.amount.toStringAsFixed(2)}',
+              ),
+              _Tag('v${estimate.version}'),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              TextButton.icon(
+                onPressed: () => onDecision(estimate, 'REJECTED'),
+                icon: const Icon(Icons.cancel_outlined),
+                label: Text(labels.reject),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: () => onDecision(estimate, 'APPROVED'),
+                icon: const Icon(Icons.check_circle_outline),
+                label: Text(labels.approve),
+              ),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 }

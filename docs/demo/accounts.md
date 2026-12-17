@@ -96,3 +96,9 @@ com o UUID da Company `rigaud-platform` ativa.
 
 Todas usam a senha demo `123456`. O seed não concede papel de suporte ao
 administrador da plataforma.
+
+Para testar um novo cadastro individual, abra `/support/services`, escolha um
+serviço e conclua o cadastro com email verificado. Em desenvolvimento, consulte
+o código de seis dígitos na caixa de entrada do Mailpit em `http://localhost:8025`.
+Cadastros empresariais não são públicos: um administrador concede acesso a um
+usuário ERP ativo da própria empresa pelo portal empresarial.

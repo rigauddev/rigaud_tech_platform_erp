@@ -21,12 +21,16 @@ from app.modules.support.presentation.schemas import (
     AccountMemberInput,
     AssignmentInput,
     BusinessHoursWindowInput,
+    BusinessMemberInvitationInput,
     CategoryInput,
     EquipmentCreateInput,
     EstimateCreateInput,
     EstimateDecisionInput,
+    IndividualEmailVerificationInput,
     IndividualLoginInput,
     IndividualProvisionInput,
+    IndividualRegistrationInput,
+    IndividualRegistrationOutput,
     MessageCreateInput,
     RepairCreateInput,
     ResponseTargetInput,
@@ -62,6 +66,8 @@ from app.shared.api.responses import PaginationMeta, success_response
 
 router = APIRouter(prefix="/support", tags=["Technical Support"])
 SessionDependency = Annotated[AsyncSession, Depends(get_async_session)]
+REGISTRATION_MESSAGE = "Se o cadastro puder ser concluído, enviaremos um código de verificação."
+VERIFICATION_MESSAGE = "Email verificado com sucesso."
 
 
 def _service(session: AsyncSession, tenant_id: UUID) -> SupportService:
@@ -99,6 +105,43 @@ async def individual_login(
             "expires_in": settings.jwt_access_token_expire_minutes * 60,
         }
     )
+
+
+@router.post(
+    "/auth/individual/register",
+    response_model=SupportApiResponse[IndividualRegistrationOutput],
+    status_code=202,
+)
+async def register_individual(
+    payload: IndividualRegistrationInput,
+    session: SessionDependency,
+    tenant_id: ServiceTenantDependency,
+):
+    await _service(session, tenant_id).register_individual(
+        payload.email, payload.display_name, payload.password
+    )
+    return _ok({"accepted": True, "message": REGISTRATION_MESSAGE})
+
+
+@router.post(
+    "/auth/individual/verify-email",
+    response_model=SupportApiResponse[IndividualRegistrationOutput],
+)
+async def verify_individual_email(
+    payload: IndividualEmailVerificationInput,
+    session: SessionDependency,
+    tenant_id: ServiceTenantDependency,
+):
+    await _service(session, tenant_id).verify_individual_email(payload.email, payload.code)
+    return _ok({"accepted": True, "message": VERIFICATION_MESSAGE})
+
+
+@router.get(
+    "/services",
+    response_model=SupportApiResponse[list[SupportCategoryOutput]],
+)
+async def list_public_services(session: SessionDependency, tenant_id: ServiceTenantDependency):
+    return _ok(await _service(session, tenant_id).list_public_services())
 
 
 @router.get(
@@ -142,7 +185,9 @@ async def create_category(
     tenant_id: ServiceTenantDependency,
     actor: SupportActorDependency,
 ):
-    category = await _service(session, tenant_id).create_category(actor, payload.code, payload.name)
+    category = await _service(session, tenant_id).create_category(
+        actor, payload.code, payload.name, payload.description
+    )
     return _ok(category)
 
 
@@ -276,6 +321,23 @@ async def link_business_member(
         payload.erp_tenant_id,
         payload.role,
         payload.can_view_account_history,
+    )
+    return _ok(member)
+
+
+@router.post(
+    "/accounts/{account_id}/members/invite",
+    response_model=SupportApiResponse[SupportMembershipOutput],
+)
+async def invite_business_member(
+    account_id: UUID,
+    payload: BusinessMemberInvitationInput,
+    session: SessionDependency,
+    tenant_id: ServiceTenantDependency,
+    actor: SupportActorDependency,
+):
+    member = await _service(session, tenant_id).invite_business_member(
+        actor, account_id, payload.email
     )
     return _ok(member)
 

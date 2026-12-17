@@ -2,6 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rigaud_tech_erp/features/support/domain/support_models.dart';
 
 void main() {
+  test('parses a support service description', () {
+    final service = SupportCategory.fromJson({
+      'id': 'service-id',
+      'created_at': '2026-12-01T00:00:00Z',
+      'code': 'EQUIPMENT',
+      'name': 'Equipamentos',
+      'description': 'Diagnóstico e manutenção.',
+      'is_active': true,
+    });
+
+    expect(service.code, 'EQUIPMENT');
+    expect(service.description, 'Diagnóstico e manutenção.');
+  });
+
   test(
     'parses support ticket fields and nullable timestamps from model output',
     () {

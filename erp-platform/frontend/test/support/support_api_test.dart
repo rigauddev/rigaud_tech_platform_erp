@@ -67,6 +67,8 @@ void main() {
       );
       expect(erpGuard.redirect('/dashboard'), '/login');
       expect(erpGuard.redirect('/support/login'), isNull);
+      expect(erpGuard.redirect('/support/services'), isNull);
+      expect(erpGuard.redirect('/support/register'), isNull);
       expect(erpGuard.redirect('/support/portal'), isNull);
       expect(erpGuard.redirect('/support/team'), '/login');
 
@@ -76,6 +78,101 @@ void main() {
       expect(await storage.readRefreshToken(), 'erp-refresh-token');
     },
   );
+
+  test('registration and public service catalog do not require a session', () async {
+    final storage = SecureStorage(const FlutterSecureStorage());
+    final requests = <String>[];
+    final adapter = _SupportAdapter((request, _) {
+      requests.add('${request.method} ${request.path}');
+      expect(request.headers['Authorization'], isNull);
+      final data = switch (request.path) {
+        '/api/v1/support/services' => [
+          {
+            'id': 'equipment-id',
+            'created_at': '2026-12-01T00:00:00Z',
+            'code': 'EQUIPMENT',
+            'name': 'Equipamentos',
+            'description': 'Diagnóstico e reparo.',
+            'is_active': true,
+          },
+        ],
+        _ => {'accepted': true, 'message': 'ok'},
+      };
+      return _jsonResponse({
+        'success': true,
+        'code': 'API_SUCCESS',
+        'message': 'ok',
+        'data': data,
+      });
+    });
+    final api = SupportApi(
+      Dio(BaseOptions(baseUrl: 'https://api.example'))
+        ..httpClientAdapter = adapter,
+      storage,
+    );
+
+    await api.registerIndividual(
+      email: 'person@example.com',
+      displayName: 'Person',
+      password: 'strong-password',
+    );
+    await api.verifyIndividualEmail(email: 'person@example.com', code: '123456');
+    final services = await api.listPublicServices();
+
+    expect(services.single.description, 'Diagnóstico e reparo.');
+    expect(
+      requests,
+      contains('POST /api/v1/support/auth/individual/register'),
+    );
+    expect(
+      requests,
+      contains('POST /api/v1/support/auth/individual/verify-email'),
+    );
+    expect(requests, contains('GET /api/v1/support/services'));
+  });
+
+  test('company invitation grants access through the existing ERP identity', () async {
+    final storage = SecureStorage(const FlutterSecureStorage());
+    await storage.writeAccessToken('erp-access-token');
+    final adapter = _SupportAdapter((request, _) {
+      expect(request.method, 'POST');
+      expect(
+        request.path,
+        '/api/v1/support/accounts/account-id/members/invite',
+      );
+      expect(request.headers['Authorization'], 'Bearer erp-access-token');
+      return _jsonResponse({
+        'success': true,
+        'code': 'API_SUCCESS',
+        'message': 'ok',
+        'data': {
+          'id': 'membership-id',
+          'created_at': '2026-12-01T00:00:00Z',
+          'customer_account_id': 'account-id',
+          'erp_user_id': 'user-id',
+          'erp_tenant_id': 'company-id',
+          'role': 'business_requester',
+          'can_view_account_history': false,
+          'is_active': true,
+          'email': 'coworker@example.com',
+          'display_name': 'Coworker',
+        },
+      });
+    });
+    final api = SupportApi(
+      Dio(BaseOptions(baseUrl: 'https://api.example'))
+        ..httpClientAdapter = adapter,
+      storage,
+    );
+
+    final member = await api.inviteBusinessMember(
+      accountId: 'account-id',
+      email: 'coworker@example.com',
+    );
+
+    expect(member.role, 'business_requester');
+    expect(member.email, 'coworker@example.com');
+  });
 
   test('staff support requests explicitly use the ERP session', () async {
     final storage = SecureStorage(const FlutterSecureStorage());

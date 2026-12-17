@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted.
+Accepted for the support-tenant and authorization decisions. The prohibition
+on individual self-registration is superseded by ADR 0012.
 
 ## Context
 
@@ -26,7 +27,7 @@ between customers.
   tenant. A support membership grants only account-scoped support access; it
   does not add another ERP membership or change active branch.
 - Individual customers authenticate with a support-only identity and receive
-  no ERP permissions.
+  no ERP permissions. Public registration policy is defined by ADR 0012.
 - Rigaud support technicians and leads receive explicit support roles. Access
   to customer content is restricted to their support assignment/queue and is
   audited; the generic superuser flag is not a substitute for support access.

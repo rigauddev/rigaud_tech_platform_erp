@@ -9,7 +9,16 @@ import 'support_labels.dart';
 import 'support_widgets.dart';
 
 class SupportLoginScreen extends ConsumerStatefulWidget {
-  const SupportLoginScreen({super.key});
+  const SupportLoginScreen({
+    this.initialCategoryId,
+    this.initialEmail,
+    this.emailVerified = false,
+    super.key,
+  });
+
+  final String? initialCategoryId;
+  final String? initialEmail;
+  final bool emailVerified;
 
   @override
   ConsumerState<SupportLoginScreen> createState() => _SupportLoginScreenState();
@@ -21,6 +30,12 @@ class _SupportLoginScreenState extends ConsumerState<SupportLoginScreen> {
   final _password = TextEditingController();
   bool _submitting = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _email.text = widget.initialEmail ?? '';
+  }
 
   @override
   void dispose() {
@@ -59,6 +74,10 @@ class _SupportLoginScreenState extends ConsumerState<SupportLoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(labels.loginDescription, textAlign: TextAlign.center),
+                    if (widget.emailVerified) ...[
+                      const SizedBox(height: 12),
+                      Text(labels.emailVerified, textAlign: TextAlign.center),
+                    ],
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: _email,
@@ -118,6 +137,20 @@ class _SupportLoginScreenState extends ConsumerState<SupportLoginScreen> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     TextButton(
+                      onPressed: () => context.go(AppRoutes.supportServices),
+                      child: Text(labels.services),
+                    ),
+                    TextButton(
+                      onPressed: () => context.go(
+                        widget.initialCategoryId == null
+                            ? AppRoutes.supportRegisterDestination()
+                            : AppRoutes.supportRegisterDestination(
+                                categoryId: widget.initialCategoryId,
+                              ),
+                      ),
+                      child: Text(labels.createIndividualAccount),
+                    ),
+                    TextButton(
                       onPressed: () => context.go(AppRoutes.login),
                       child: Text(
                         labels.pt ? 'Ir para o login ERP' : 'Go to ERP sign in',
@@ -143,7 +176,16 @@ class _SupportLoginScreenState extends ConsumerState<SupportLoginScreen> {
       await ref
           .read(supportApiProvider)
           .loginIndividual(email: _email.text.trim(), password: _password.text);
-      if (mounted) context.go(AppRoutes.supportIndividualPortal);
+      if (mounted) {
+        context.go(
+          widget.initialCategoryId == null
+              ? AppRoutes.supportIndividualPortal
+              : AppRoutes.supportCreateTicket(
+                  individual: true,
+                  categoryId: widget.initialCategoryId,
+                ),
+        );
+      }
     } catch (error) {
       if (mounted) {
         setState(

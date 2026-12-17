@@ -390,6 +390,11 @@ class DemoSeeder:
         individual_identity.password_hash = self.password_hash
         individual_identity.display_name = SUPPORT_INDIVIDUAL_ACCOUNT_NAME
         individual_identity.is_active = True
+        individual_identity.email_verified_at = individual_identity.created_at or datetime.now(UTC)
+        individual_identity.email_verification_code_hash = None
+        individual_identity.email_verification_expires_at = None
+        individual_identity.email_verification_last_sent_at = None
+        individual_identity.email_verification_attempts = 0
         await self.session.flush()
 
         for user, role, can_view_history in (
@@ -442,7 +447,18 @@ class DemoSeeder:
         await self.session.flush()
 
         categories: list[SupportCategoryModel] = []
-        for code, name in (("ERP", "Sistema ERP"), ("EQUIPMENT", "Equipamentos")):
+        for code, name, description in (
+            (
+                "ERP",
+                "Sistema ERP",
+                "Suporte de uso, configuração e dúvidas nos módulos da Rigaud Tech Platform ERP.",
+            ),
+            (
+                "EQUIPMENT",
+                "Equipamentos",
+                "Diagnóstico e manutenção de computadores e periféricos, com orçamento e acompanhamento no chamado.",
+            ),
+        ):
             category = (
                 await self.session.execute(
                     select(SupportCategoryModel).where(
@@ -456,9 +472,11 @@ class DemoSeeder:
                     tenant_id=service_tenant_id,
                     code=code,
                     name=name,
+                    description=description,
                 )
                 self.session.add(category)
             category.name = name
+            category.description = description
             category.is_active = True
             await self.session.flush()
             categories.append(category)

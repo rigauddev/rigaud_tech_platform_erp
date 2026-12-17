@@ -7,9 +7,15 @@ Este guia orienta clientes e equipe Rigaud no piloto de suporte do ERP.
 ### Acessar o suporte
 
 - Pessoa física: entre pelo acesso de Suporte usando a identidade provisionada
-  pela Rigaud. Ela é independente do login ERP.
+  ou crie uma conta individual com email e senha. Informe o código de seis
+  dígitos recebido por email para ativar a conta; no ambiente de desenvolvimento,
+  a mensagem fica disponível no Mailpit.
 - Empresa: entre no ERP com seu usuário e abra **Suporte do Cliente**. O acesso
   depende de vínculo explícito da sua conta empresarial ao suporte.
+
+O administrador empresarial pode conceder acesso ao suporte a um usuário ERP
+ativo da mesma empresa. O usuário mantém seu login ERP e recebe o papel de
+solicitante; não é criada outra conta ERP.
 
 ### Abrir chamado
 
@@ -24,6 +30,16 @@ Este guia orienta clientes e equipe Rigaud no piloto de suporte do ERP.
 O suporte distribui o chamado conforme categoria/competência e carga ativa dos
 atendentes disponíveis. O cliente pode acompanhar status, conversa pública,
 reparo e orçamento. Notas internas não são exibidas no portal.
+
+No catálogo de serviços, a seleção inicia a abertura do chamado. Não há compra
+ou cobrança automática. Quando o técnico identifica que o serviço exige
+orçamento, ele cria uma versão no chamado; o cliente autorizado consulta e
+aprova ou rejeita o orçamento dentro do ERP. O Wix apenas divulga e direciona
+ao portal, sem armazenar dados transacionais.
+
+O aprovador financeiro empresarial vê somente os resumos mínimos de orçamentos
+pendentes para decidir. Esse papel não abre chamados nem consulta a lista de
+chamados pelo portal.
 
 ### Aprovar orçamento de reparo
 
@@ -51,8 +67,9 @@ substitui a anterior e exige nova decisão.
 Um líder de suporte pode cadastrar contas individuais/empresariais, provisionar
 identidades individuais, vincular usuários ERP, definir papéis de suporte,
 categorias e competências, e configurar metas de resposta e calendário de horas
-úteis. A meta é uma medição interna configurável e não constitui promessa de
-SLA.
+úteis. Administradores empresariais concedem acesso somente a usuários ERP
+ativos da própria empresa. A meta é uma medição interna configurável e não
+constitui promessa de SLA.
 
 O primeiro líder é ativado por opt-in explícito de um superusuário ERP no tenant
 de serviço; isso não concede acesso a chamados antes da gravação do papel.

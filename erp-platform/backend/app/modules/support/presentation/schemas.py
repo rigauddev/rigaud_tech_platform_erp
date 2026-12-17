@@ -26,6 +26,30 @@ class IndividualLoginInput(SupportBaseSchema):
     password: str = Field(min_length=1, max_length=72)
 
 
+class IndividualRegistrationInput(SupportBaseSchema):
+    email: str = Field(
+        min_length=3,
+        max_length=320,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+    )
+    display_name: str = Field(min_length=1, max_length=160)
+    password: str = Field(min_length=8, max_length=72)
+
+
+class IndividualEmailVerificationInput(SupportBaseSchema):
+    email: str = Field(
+        min_length=3,
+        max_length=320,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+    )
+    code: str = Field(pattern=r"^\d{6}$")
+
+
+class IndividualRegistrationOutput(BaseModel):
+    accepted: bool = True
+    message: str
+
+
 class SupportTokenOutput(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -56,6 +80,14 @@ class AccountMemberInput(SupportBaseSchema):
     can_view_account_history: bool = False
 
 
+class BusinessMemberInvitationInput(SupportBaseSchema):
+    email: str = Field(
+        min_length=3,
+        max_length=320,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+    )
+
+
 class StaffRoleInput(SupportBaseSchema):
     erp_user_id: UUID
     erp_tenant_id: UUID
@@ -65,6 +97,7 @@ class StaffRoleInput(SupportBaseSchema):
 class CategoryInput(SupportBaseSchema):
     code: str = Field(min_length=1, max_length=40)
     name: str = Field(min_length=1, max_length=120)
+    description: str | None = Field(default=None, max_length=2000)
 
 
 class SkillInput(SupportBaseSchema):
@@ -169,6 +202,7 @@ class SupportStaffOutput(BaseModel):
 class SupportCategoryOutput(EntityOutput):
     code: str
     name: str
+    description: str | None = None
     is_active: bool
 
 

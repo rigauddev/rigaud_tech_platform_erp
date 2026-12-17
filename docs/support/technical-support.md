@@ -64,8 +64,30 @@ Membros empresariais vinculam um `AuthUser` ERP existente e seu tenant de
 empresa à conta de suporte; isso não cria outra associação ERP. Pessoas físicas
 usam identidade exclusiva de suporte, sem acesso ao ERP. Visibilidade de
 chamados e poder de aprovar orçamento são permissões independentes.
-No piloto, a equipe Rigaud provisiona e convida pessoas físicas; não há
-autocadastro público.
+
+Pessoas físicas podem se cadastrar publicamente com email e senha, mas só
+entram no portal depois de confirmar o código enviado por email. O código é
+armazenado como hash, expira conforme a configuração OTP, tem limite de
+tentativas e reenvio limitado a uma vez por minuto. A resposta de cadastro não
+revela se o email já existe. Identidades individuais criadas diretamente por
+um líder de suporte são consideradas verificadas.
+
+Usuários empresariais não fazem cadastro no portal. Um administrador da
+empresa concede acesso a um usuário ERP ativo da própria empresa; o acesso é
+como solicitante e não cria uma identidade ERP ou membership adicional. Esse
+fluxo concede acesso imediatamente e não envia um email separado de convite.
+
+O catálogo público lista categorias ativas com descrição. Escolher um serviço
+leva ao fluxo autenticado de abertura do chamado; não há preço, checkout ou
+venda automática. Quando necessário, a equipe registra uma versão do orçamento
+no chamado e o cliente autorizado aprova ou rejeita dentro do ERP. A página
+institucional Wix pode divulgar serviços e encaminhar ao portal, mas não
+armazena chamados, orçamentos ou aprovações.
+
+No desenvolvimento, o código de verificação chega ao Mailpit. A entrega SMTP
+de desenvolvimento está desabilitada em produção; enquanto não existir um
+provedor de email de produção configurado, o cadastro falha explicitamente
+com `503` em vez de confirmar um envio inexistente.
 
 ## Ciclo do chamado e relatórios
 
@@ -103,7 +125,13 @@ arquivos e servi-los somente por endpoint autorizado, nunca por URL pública.
 O frontend e backend compartilham estes recursos sob `/api/v1`:
 
 - `POST /support/auth/individual/login`: autenticar identidade exclusiva de
-  suporte provisionada pela equipe Rigaud.
+  suporte com email verificado.
+- `POST /support/auth/individual/register`: iniciar cadastro individual; a
+  resposta é genérica para evitar enumeração de emails.
+- `POST /support/auth/individual/verify-email`: validar o código de seis
+  dígitos e ativar a identidade individual.
+- `GET /support/services`: catálogo público de categorias ativas com
+  descrição.
 - `GET /support/me`: ator autenticado, conta vinculada e capacidades de suporte.
 - `GET/POST /support/tickets`: listar no escopo autorizado/abrir chamado.
 - `GET /support/tickets/{id}`: detalhes visíveis ao ator autorizado.
@@ -121,6 +149,8 @@ O frontend e backend compartilham estes recursos sob `/api/v1`:
   por nome ou documento (liderança).
 - `GET /support/accounts/{id}/members` e `POST /support/accounts/{id}/members`:
   consultar/vincular usuários do tenant ERP correspondente.
+- `POST /support/accounts/{id}/members/invite`: administrador empresarial
+  concede acesso de solicitante a um usuário ERP ativo da própria empresa.
 - `GET /support/accounts/{id}/identities/individual`: listar identidades
   individuais provisionadas sem expor credenciais.
 - `POST /support/accounts/{id}/identities/individual`: provisionar identidade

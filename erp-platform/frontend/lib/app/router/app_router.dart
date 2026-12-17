@@ -33,6 +33,8 @@ import '../../features/restaurant/presentation/restaurant_table_qr_codes_screen.
 import '../../features/restaurant/data/restaurant_sector_remote_data_source.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/support/presentation/support_login_screen.dart';
+import '../../features/support/presentation/support_registration_screen.dart';
+import '../../features/support/presentation/support_services_screen.dart';
 import '../../features/support/presentation/support_portal_screen.dart';
 import '../../features/support/presentation/support_team_screen.dart';
 import '../../features/support/presentation/support_management_screen.dart';
@@ -312,8 +314,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const DemoDashboardScreen(),
       ),
       GoRoute(
+        path: AppRoutes.supportServices,
+        builder: (context, state) => const SupportServicesScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.supportLogin,
-        builder: (context, state) => const SupportLoginScreen(),
+        builder: (context, state) => SupportLoginScreen(
+          initialCategoryId: state.uri.queryParameters['categoryId'],
+          initialEmail: state.uri.queryParameters['email'],
+          emailVerified: state.uri.queryParameters['verified'] == 'true',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.supportRegister,
+        builder: (context, state) => SupportRegistrationScreen(
+          initialCategoryId: state.uri.queryParameters['categoryId'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.supportPortal,
@@ -327,6 +343,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => SupportTicketCreateScreen(
           individualSession:
               state.uri.queryParameters['session'] == 'individual',
+          initialCategoryId: state.uri.queryParameters['categoryId'],
         ),
       ),
       GoRoute(

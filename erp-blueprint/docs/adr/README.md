@@ -15,5 +15,6 @@ Decisões registradas:
 - `0009-restaurant-production-separated-from-inventory.md`
 - `0010-on-premise-installation-and-licensing.md`
 - `0011-support-accounts-and-service-tenant.md`
+- `0012-support-onboarding-and-service-catalog.md`
 
 Novas decisões devem preservar a numeração existente.

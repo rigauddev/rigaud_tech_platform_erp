@@ -42,7 +42,9 @@ class AppRoutes {
       '/restaurant/sectors/$sectorId/edit';
   static const audit = '/audit';
   static const demo = '/demo';
+  static const supportServices = '/support/services';
   static const supportLogin = '/support/login';
+  static const supportRegister = '/support/register';
   static const supportPortal = '/support/portal';
   static const supportTicketCreate = '/support/tickets/new';
   static const supportTeam = '/support/team';
@@ -52,39 +54,72 @@ class AppRoutes {
     path: supportPortal,
     queryParameters: {'session': 'individual'},
   ).toString();
-  static String supportCreateTicket({bool individual = false}) => Uri(
-    path: supportTicketCreate,
-    queryParameters: individual ? {'session': 'individual'} : null,
-  ).toString();
+  static String supportLoginDestination({
+    String? categoryId,
+    String? email,
+    bool verified = false,
+  }) {
+    final queryParameters = <String, String>{
+      'categoryId': ?categoryId,
+      'email': ?email,
+      if (verified) 'verified': 'true',
+    };
+    return Uri(
+      path: supportLogin,
+      queryParameters: queryParameters.isEmpty ? null : queryParameters,
+    ).toString();
+  }
+
+  static String supportRegisterDestination({String? categoryId}) {
+    final queryParameters = <String, String>{'categoryId': ?categoryId};
+    return Uri(
+      path: supportRegister,
+      queryParameters: queryParameters.isEmpty ? null : queryParameters,
+    ).toString();
+  }
+
+  static String supportCreateTicket({
+    bool individual = false,
+    String? categoryId,
+  }) {
+    final queryParameters = <String, String>{
+      if (individual) 'session': 'individual',
+      'categoryId': ?categoryId,
+    };
+    return Uri(
+      path: supportTicketCreate,
+      queryParameters: queryParameters.isEmpty ? null : queryParameters,
+    ).toString();
+  }
+
   static String supportReport({
     bool customer = false,
     bool individual = false,
-  }) => Uri(
-    path: supportReports,
-    queryParameters:
-        {
-          if (customer) 'customer': 'true',
-          if (individual) 'session': 'individual',
-        }.isEmpty
-        ? null
-        : {
-            if (customer) 'customer': 'true',
-            if (individual) 'session': 'individual',
-          },
-  ).toString();
+  }) {
+    final queryParameters = <String, String>{
+      if (customer) 'customer': 'true',
+      if (individual) 'session': 'individual',
+    };
+    return Uri(
+      path: supportReports,
+      queryParameters: queryParameters.isEmpty ? null : queryParameters,
+    ).toString();
+  }
+
   static String supportTicket(
     String ticketId, {
     bool staff = false,
     bool individual = false,
-  }) => Uri(
-    path: '/support/tickets/$ticketId',
-    queryParameters:
-        {
-          if (staff) 'staff': 'true',
-          if (individual) 'session': 'individual',
-        }.isEmpty
-        ? null
-        : {if (staff) 'staff': 'true', if (individual) 'session': 'individual'},
-  ).toString();
+  }) {
+    final queryParameters = <String, String>{
+      if (staff) 'staff': 'true',
+      if (individual) 'session': 'individual',
+    };
+    return Uri(
+      path: '/support/tickets/$ticketId',
+      queryParameters: queryParameters.isEmpty ? null : queryParameters,
+    ).toString();
+  }
+
   static const notFound = '/not-found';
 }

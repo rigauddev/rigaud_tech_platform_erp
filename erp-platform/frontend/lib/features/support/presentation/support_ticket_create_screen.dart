@@ -13,9 +13,14 @@ import 'support_labels.dart';
 import 'support_widgets.dart';
 
 class SupportTicketCreateScreen extends ConsumerStatefulWidget {
-  const SupportTicketCreateScreen({this.individualSession = false, super.key});
+  const SupportTicketCreateScreen({
+    this.individualSession = false,
+    this.initialCategoryId,
+    super.key,
+  });
 
   final bool individualSession;
+  final String? initialCategoryId;
 
   @override
   ConsumerState<SupportTicketCreateScreen> createState() =>
@@ -75,7 +80,11 @@ class _SupportTicketCreateScreenState
     }
     try {
       _categories = await api.listCategories();
-      if (_categories.isNotEmpty) _categoryId = _categories.first.id;
+      if (_categories.any((item) => item.id == widget.initialCategoryId)) {
+        _categoryId = widget.initialCategoryId;
+      } else if (_categories.isNotEmpty) {
+        _categoryId = _categories.first.id;
+      }
     } catch (error) {
       _categoryError = error;
     }
@@ -118,6 +127,10 @@ class _SupportTicketCreateScreenState
                       labels.newTicket,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      labels.ticketEstimateInfo,
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 18),
                     if (_categoryError != null)

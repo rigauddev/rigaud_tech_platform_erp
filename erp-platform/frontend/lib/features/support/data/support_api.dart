@@ -93,7 +93,47 @@ class SupportApi {
     await _storage.writeSupportAccessToken(token);
   }
 
+  Future<void> registerIndividual({
+    required String email,
+    required String displayName,
+    required String password,
+  }) async {
+    await _request(
+      'POST',
+      '/api/v1/support/auth/individual/register',
+      data: {
+        'email': email,
+        'display_name': displayName,
+        'password': password,
+      },
+      authenticated: false,
+    );
+  }
+
+  Future<void> verifyIndividualEmail({
+    required String email,
+    required String code,
+  }) async {
+    await _request(
+      'POST',
+      '/api/v1/support/auth/individual/verify-email',
+      data: {'email': email, 'code': code},
+      authenticated: false,
+    );
+  }
+
   Future<void> logoutIndividual() => _storage.clearSupportAccessToken();
+
+  Future<List<SupportCategory>> listPublicServices() async {
+    final response = await _request(
+      'GET',
+      '/api/v1/support/services',
+      authenticated: false,
+    );
+    return _dataList(
+      response.data,
+    ).map((item) => SupportCategory.fromJson(supportJson(item))).toList();
+  }
 
   Future<List<SupportCategory>> listCategories() async =>
       _list('/api/v1/support/categories', SupportCategory.fromJson);
@@ -219,6 +259,19 @@ class SupportApi {
           'role': role,
           'can_view_account_history': canViewAccountHistory,
         },
+      )).data,
+    ),
+  );
+
+  Future<SupportMembership> inviteBusinessMember({
+    required String accountId,
+    required String email,
+  }) async => SupportMembership.fromJson(
+    _dataObject(
+      (await _request(
+        'POST',
+        '/api/v1/support/accounts/$accountId/members/invite',
+        data: {'email': email},
       )).data,
     ),
   );
