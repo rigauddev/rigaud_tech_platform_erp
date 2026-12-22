@@ -4,6 +4,7 @@
 
 ### Added
 
+- DOC-CRM-001: diagnóstico do ERP e matriz de adaptação do CRM, sem implementação, registrando componentes reutilizáveis, lacunas, dependência do PR #62 e gates de aprovação.
 - SUPPORT-001: cadastro individual com verificação de email, catálogo público de serviços e concessão de acesso empresarial a usuários ERP existentes; chamados e orçamentos continuam dentro do ERP.
 - SUPPORT-001: migration `0029_support_onboarding_catalog`; códigos de verificação expiram, são limitados por tentativas e falhas no envio SMTP são reportadas explicitamente.
 - SUPPORT-001: inicia piloto de suporte técnico com contas individuais/empresariais, isolamento por conta no tenant de serviço, roteamento por habilidade/carga, prazos configuráveis e fluxo de reparo; WhatsApp integrado por API permanece futuro.
