@@ -1,4 +1,35 @@
 tasks:
+  - id: DOC-CRM-001
+    title: Diagnóstico e adaptação arquitetural do CRM ao ERP
+    epic: CRM
+    module: documentation
+    status: review
+    dependencies: []
+    started_at: "2026-12-16"
+    completed_at: "2026-12-16"
+    documentation:
+      - docs/prompts-crm/CRM-DIAGNOSTICO-ERP.md
+      - docs/prompts-crm/CRM-MATRIZ-ADAPTACAO.md
+      - docs/prompts-crm/README-PROMPTS-CRM.md
+      - CHANGELOG.md
+      - erp-blueprint/docs/backlog/task-registry.yaml
+    academy: []
+    tests:
+      - uvx --from mkdocs mkdocs build -f erp-blueprint/mkdocs.yml
+      - python scripts/check_task_compliance.py --task DOC-CRM-001
+      - git diff --check
+    migration: null
+    git:
+      repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
+      branch: docs/doc-crm-001-erp-diagnostic
+      commits: []
+      pull_request_develop: null
+      merge_commit_develop: null
+      pull_request_main: null
+      merge_commit_main: null
+      tag: null
+    commit: null
+    review_status: pending
   - id: RESTAURANT-006
     title: Cardápio Online
     epic: MVP Restaurante
