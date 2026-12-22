@@ -25,9 +25,15 @@ make demo-platform
 make demo-users
 make demo-restaurant
 make demo-retail
+make demo-support
 make demo-scenarios
 make demo-all
 ```
+
+O seed de suporte é opt-in e não faz parte de `make demo-all`, pois depende
+de `SUPPORT_SERVICE_TENANT_ID` apontando para a Company `rigaud-platform`
+ativa. Configure o UUID no ambiente do backend antes de executar
+`make demo-support`; a configuração ausente ou inválida interrompe o comando.
 
 Resetar apenas tenants operacionais de demonstração:
 
@@ -90,6 +96,18 @@ Platform:
 - administrador da plataforma;
 - contas de suporte, financeiro e comercial.
 
+Suporte (aplicado separadamente por `make demo-support`):
+
+- atendente `suporte@rigaudtech.com`, com papel explicito `support_agent`;
+- conta empresarial do Restaurante Sabor da Serra, com `admin@demo.local`
+  como administrador e `gerente@demo.local` como solicitante;
+- conta individual `cliente.suporte@demo.local`;
+- chamados de ERP e reparo de equipamento, mensagens, diagnóstico, orçamento,
+  metas de primeira resposta e horário de atendimento.
+
+O seed não atribui papel de suporte a `platform@rigaudtech.com`; a ativação
+explícita do primeiro líder continua sendo uma ação separada.
+
 Restaurante:
 
 - empresa `Restaurante Sabor da Serra`;
@@ -122,4 +140,10 @@ Como os módulos de mesas, clientes, pedidos, QR Code, delivery, caixa e vendas 
 
 Tudo que for desenvolvido deve ser demonstrável.
 
-Cada módulo novo deve, ao final da sua task, registrar dados demo, cenários, testes, documentação Academy e integração futura com o Demo Dashboard quando aplicável.
+Cada Task que criar ou ampliar um módulo deve, ao final, atualizar o seed
+compartilhado com os dados necessários para demonstrar os fluxos entregues.
+Os seeds devem ser idempotentes, respeitar tenant/filial e criar as personas
+com papéis necessários, sem duplicar identidades ERP por módulo sem motivo.
+Inclua cenários e testes e mantenha na Academy o fluxograma de navegação,
+inventário e descrição das telas. Integração com o Demo Dashboard é avaliada
+quando aplicável.

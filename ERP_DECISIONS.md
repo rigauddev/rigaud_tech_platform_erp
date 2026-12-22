@@ -133,6 +133,23 @@ Decisões de produto, domínio e arquitetura que não devem ser rediscutidas sem
 - Conteudo para parceiros e revendedores nao altera o modelo de tenant.
 - Conteudo usado por AI/MCP deve respeitar tenant, filial, role, permissoes e auditoria.
 
+## Suporte Tecnico Rigaud
+
+- Pessoas físicas podem criar uma identidade exclusiva do suporte e só acessam
+  o portal após confirmar o email; essa identidade não recebe permissões ERP.
+- Usuários empresariais usam identidades ERP existentes. O administrador da
+  empresa concede acesso ao suporte somente a usuários ativos do próprio
+  tenant; não se cria uma segunda membership ERP nem se altera filial ativa.
+- O catálogo público do piloto lista categorias ativas com descrição e direciona
+  à abertura de chamado. Ele não representa checkout ou venda automática.
+- Chamados, versões de orçamento e decisões permanecem no ERP. O orçamento é
+  preparado pela equipe após avaliação e aprovado pelo cliente autorizado no
+  próprio ERP; Wix pode apenas divulgar e encaminhar ao portal.
+- O piloto envia códigos de verificação pelo Mailpit no desenvolvimento. O
+  cadastro público deve falhar explicitamente em produção enquanto não houver
+  um provedor de email de produção configurado.
+- Detalhes e limites estão nas ADRs 0011 e 0012.
+
 ## Offline Futuro
 
 - Offline-first é planejado.

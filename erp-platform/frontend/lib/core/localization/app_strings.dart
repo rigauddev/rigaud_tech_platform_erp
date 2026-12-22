@@ -69,6 +69,11 @@ class AppStrings {
       isPortuguese ? 'Pesquisar no sistema...' : 'Search the system...';
   String get notifications => isPortuguese ? 'Notificações' : 'Notifications';
   String get help => isPortuguese ? 'Ajuda' : 'Help';
+  String get support => isPortuguese ? 'Suporte técnico' : 'Technical support';
+  String get customerSupport =>
+      isPortuguese ? 'Portal do cliente' : 'Customer support';
+  String get supportCustomerAccess =>
+      isPortuguese ? 'Acessar suporte técnico' : 'Open technical support';
   String get staffBreadcrumb => isPortuguese
       ? 'Restaurante  >  Garçons e equipe'
       : 'Restaurant  >  Waiters & team';

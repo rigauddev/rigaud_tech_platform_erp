@@ -13,15 +13,19 @@ class AppScaffold extends ConsumerWidget {
   const AppScaffold({
     required this.body,
     this.title,
+    this.headerTitle,
     this.selectedIndex = 0,
     this.actions,
+    this.onBack,
     super.key,
   });
 
   final Widget body;
   final String? title;
+  final String? headerTitle;
   final int selectedIndex;
   final List<Widget>? actions;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,6 +33,8 @@ class AppScaffold extends ConsumerWidget {
     final isDesktop = MediaQuery.sizeOf(context).width >= 1024;
     final currentPath = GoRouterState.of(context).uri.path;
     final parentRoute = _parentRouteFor(currentPath);
+    final backAction =
+        onBack ?? (parentRoute == null ? null : () => context.go(parentRoute));
     final user = ref.watch(authControllerProvider).value?.user;
     final emailPrefix = user?.email.split('@').first.trim();
     final profileName = emailPrefix?.isNotEmpty == true
@@ -38,20 +44,32 @@ class AppScaffold extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 64,
-        leading: parentRoute == null
-            ? (isDesktop
+        leadingWidth: isDesktop || backAction == null ? null : 104,
+        leading: isDesktop
+            ? backAction == null
                   ? null
-                  : Builder(
-                      builder: (context) => IconButton(
-                        tooltip: strings.menu,
-                        icon: const Icon(Icons.menu_outlined),
-                        onPressed: () => Scaffold.of(context).openDrawer(),
-                      ),
-                    ))
-            : IconButton(
-                tooltip: strings.back,
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.go(parentRoute),
+                  : IconButton(
+                      tooltip: strings.back,
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: backAction,
+                    )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (backAction != null)
+                    IconButton(
+                      tooltip: strings.back,
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: backAction,
+                    ),
+                  Builder(
+                    builder: (context) => IconButton(
+                      tooltip: strings.menu,
+                      icon: const Icon(Icons.menu_outlined),
+                      onPressed: () => Scaffold.of(context).openDrawer(),
+                    ),
+                  ),
+                ],
               ),
         titleSpacing: isDesktop ? 24 : 0,
         title: Row(
@@ -67,7 +85,7 @@ class AppScaffold extends ConsumerWidget {
             const SizedBox(width: 12),
             Flexible(
               child: Text(
-                strings.appName,
+                headerTitle ?? strings.appName,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -156,7 +174,15 @@ class _NavigationItems extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentPath = GoRouterState.of(context).uri.path;
+    final currentUri = GoRouterState.of(context).uri;
+    final currentPath = currentUri.path;
+    final isSupportCustomerRoute =
+        currentPath == AppRoutes.supportPortal ||
+        currentPath == AppRoutes.supportTicketCreate ||
+        (currentPath.startsWith('/support/tickets/') &&
+            currentUri.queryParameters['staff'] != 'true') ||
+        (currentPath == AppRoutes.supportReports &&
+            currentUri.queryParameters['customer'] == 'true');
     final strings = ref.watch(appStringsProvider);
     final restaurantOpen = currentPath.startsWith('/restaurant');
 
@@ -190,6 +216,21 @@ class _NavigationItems extends ConsumerWidget {
             label: strings.inventory,
             icon: Icons.inventory_2_outlined,
             currentPath: currentPath,
+          ),
+          _NavigationTile(
+            route: AppRoutes.supportPortal,
+            label: strings.customerSupport,
+            icon: Icons.contact_support_outlined,
+            currentPath: currentPath,
+            selected: isSupportCustomerRoute,
+          ),
+          _NavigationTile(
+            route: AppRoutes.supportTeam,
+            label: strings.support,
+            icon: Icons.support_agent_outlined,
+            currentPath: currentPath,
+            selected:
+                currentPath.startsWith('/support') && !isSupportCustomerRoute,
           ),
           _NavigationTile(
             label: strings.finance,

@@ -175,3 +175,16 @@ A Loja deve reutilizar o máximo possível do Core.
 6. AI/MCP incremental.
 
 Existe cliente real aguardando Production MVP. Production Engine permanece independente do Restaurant.
+
+## EPIC-SUPPORT-PILOT — Suporte Técnico Rigaud
+
+Task independente adicionada por solicitação do produto para o piloto interno
+da Rigaud Tech. Esta inclusão não reordena as sequências congeladas acima.
+
+- SUPPORT-001 — Technical Support Pilot: contas individuais/empresariais,
+  cadastro individual com verificação de email, acesso empresarial concedido
+  pelo administrador, catálogo público de serviços, chamados, fila e
+  roteamento, mensagens, relatórios, reparos e aprovação de orçamento.
+- ADR 0011 congela a propriedade dos dados no tenant de serviço da Rigaud,
+  com isolamento obrigatório por conta de suporte. ADR 0012 registra o
+  onboarding e o catálogo sem alterar a ordem congelada do backlog.

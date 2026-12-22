@@ -622,6 +622,19 @@ class _LoginForm extends StatelessWidget {
               isLoading: isSubmitting,
               onPressed: onSubmit,
             ),
+            Align(
+              alignment: Alignment.center,
+              child: TextButton(
+                onPressed: () => context.go(AppRoutes.supportLogin),
+                style: TextButton.styleFrom(
+                  minimumSize: Size.zero,
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(strings.supportCustomerAccess),
+              ),
+            ),
           ],
         ),
       ),

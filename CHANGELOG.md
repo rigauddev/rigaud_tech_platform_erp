@@ -5,6 +5,10 @@
 ### Added
 
 - DOC-CRM-001: diagnóstico do ERP e matriz de adaptação do CRM, sem implementação, registrando componentes reutilizáveis, lacunas, dependência do PR #62 e gates de aprovação.
+- SUPPORT-001: cadastro individual com verificação de email, catálogo público de serviços e concessão de acesso empresarial a usuários ERP existentes; chamados e orçamentos continuam dentro do ERP.
+- SUPPORT-001: migration `0029_support_onboarding_catalog`; códigos de verificação expiram, são limitados por tentativas e falhas no envio SMTP são reportadas explicitamente.
+- SUPPORT-001: inicia piloto de suporte técnico com contas individuais/empresariais, isolamento por conta no tenant de serviço, roteamento por habilidade/carga, prazos configuráveis e fluxo de reparo; WhatsApp integrado por API permanece futuro.
+- SUPPORT-001: adiciona seed idempotente de demonstração para atendente, clientes empresarial e individual, fila de chamados, conversa, reparo e orçamento; `make demo-support` exige `SUPPORT_SERVICE_TENANT_ID` válido e não promove automaticamente o superusuário.
 - RESTAURANT-006: cardápio público responsivo por QR Code, publicado por filial/data/período/canal, com fuso local, filtros, fotos, disponibilidade e pré-visualização pela gestão de QR Codes, sem fluxo de pedidos ou checkout.
 - RESTAURANT-006: fluxo de pedidos documenta a sequência futura 007–011, pedidos de bebidas sem mesa, configuração do PDV por filial e limites de escopo; funcionalidades futuras permanecem identificadas como planejadas.
 - DOC-013: guia tecnico e operacional para compilar e testar o cliente Flutter desktop no Windows; registra que ainda nao existe instalador de usuario final.
@@ -44,6 +48,8 @@
 - UI-002: adicionados `make restart-backend` e `make restart-frontend` para recarga direcionada dos serviços Docker.
 
 ### Changed
+
+- SUPPORT-001: o portal oculta a abertura de chamados para aprovadores financeiros, mostra somente os resumos de orçamento autorizados e apresenta decisões em cartões que se adaptam a telas estreitas.
 
 - Correção operacional: rotas de Restaurante exigem sessão autenticada, o campo global de pesquisa foi compactado e erros de renderização passam a apresentar uma mensagem recuperável em vez de uma tela vazia.
 

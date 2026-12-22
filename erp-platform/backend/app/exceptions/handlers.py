@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.modules.auth.domain.exceptions import AuthError
 from app.modules.auth.presentation.router import auth_exception_to_response
+from app.modules.support.domain.errors import SupportHTTPException
 from app.shared.api.exceptions import ApplicationError
 from app.shared.api.responses import FieldError, error_response
 from app.shared.observability.context import get_request_id
@@ -24,6 +25,8 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(HTTPException)
     async def http_exception_handler(_: Request, exc: HTTPException) -> JSONResponse:
+        if isinstance(exc, SupportHTTPException):
+            return error_response(exc.error_code, status_code=exc.status_code)
         if exc.status_code == status.HTTP_401_UNAUTHORIZED:
             return error_response("AUTH_TOKEN_INVALID")
         if exc.status_code == status.HTTP_403_FORBIDDEN:
