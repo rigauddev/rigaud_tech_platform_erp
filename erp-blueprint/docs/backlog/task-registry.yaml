@@ -22,13 +22,14 @@ tasks:
     git:
       repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
       branch: docs/doc-crm-001-erp-diagnostic
-      commits: []
+      commits:
+        - 2e3f3a6
       pull_request_develop: null
       merge_commit_develop: null
       pull_request_main: null
       merge_commit_main: null
       tag: null
-    commit: null
+    commit: 2e3f3a6
     review_status: pending
   - id: RESTAURANT-006
     title: Cardápio Online
