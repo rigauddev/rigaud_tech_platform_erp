@@ -14,6 +14,15 @@ class MessageDefinition:
 
 
 MESSAGE_CATALOG: Final[dict[str, MessageDefinition]] = {
+    "CRM_SETTINGS_RETRIEVED": MessageDefinition(
+        "CRM_SETTINGS_RETRIEVED", 200, "Configuração do CRM consultada com sucesso."
+    ),
+    "CRM_SETTINGS_CREATED": MessageDefinition(
+        "CRM_SETTINGS_CREATED", 201, "Configuração do CRM criada com sucesso.", audit_required=True
+    ),
+    "CRM_SETTINGS_UPDATED": MessageDefinition(
+        "CRM_SETTINGS_UPDATED", 200, "Configuração do CRM atualizada com sucesso.", audit_required=True
+    ),
     "API_SUCCESS": MessageDefinition("API_SUCCESS", 200, "Operação concluída com sucesso."),
     "VALIDATION_ERROR": MessageDefinition(
         "VALIDATION_ERROR",
