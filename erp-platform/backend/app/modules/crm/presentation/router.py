@@ -1,6 +1,7 @@
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_async_session
@@ -8,15 +9,31 @@ from app.modules.audit.application.service import AuditEventInput, AuditService
 from app.modules.audit.infrastructure.repositories import SQLAlchemyAuditEventRepository
 from app.modules.auth.domain.entities import AuthenticatedUser
 from app.modules.auth.presentation.dependencies import get_current_user
+from app.modules.crm.application.sales_service import CRMSalesService
 from app.modules.crm.application.service import CRMSettingsService, CRMSettingsUpdate
 from app.modules.crm.domain.permissions import can_admin_crm, can_view_crm
 from app.modules.crm.infrastructure.repository import SQLAlchemyCRMSettingsRepository
+from app.modules.crm.presentation.sales_schemas import (
+    ActivityCreateRequest,
+    LeadCreateRequest,
+    LeadResponse,
+    LeadUpdateRequest,
+    OpportunityCreateRequest,
+    OpportunityResponse,
+    OpportunityStageRequest,
+    PipelineCreateRequest,
+    PipelineResponse,
+    SourceCreateRequest,
+    SourceResponse,
+)
 from app.modules.crm.presentation.schemas import CRMSettingsResponse, CRMSettingsUpdateRequest
-from app.shared.api.responses import error_response, success_response
+from app.shared.api.responses import PaginationMeta, error_response, success_response
 
 router = APIRouter(prefix="/crm", tags=["CRM"])
 SessionDependency = Annotated[AsyncSession, Depends(get_async_session)]
 CurrentUserDependency = Annotated[AuthenticatedUser, Depends(get_current_user)]
+PageQuery = Annotated[int, Query(ge=1)]
+PageSizeQuery = Annotated[int, Query(ge=1, le=100)]
 
 
 def _response(settings, *, tenant_id, configured: bool) -> CRMSettingsResponse:
@@ -79,4 +96,238 @@ async def update_crm_settings(
             mode="json"
         ),
         status_code=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+    )
+
+
+def _sales(session: AsyncSession, user: AuthenticatedUser) -> CRMSalesService:
+    return CRMSalesService(session, user.tenant_id)
+
+
+def _lead(item) -> dict:
+    return LeadResponse.model_validate(item, from_attributes=True).model_dump(mode="json")
+
+
+def _opportunity(item) -> dict:
+    return OpportunityResponse.model_validate(item, from_attributes=True).model_dump(mode="json")
+
+
+@router.post("/sources", response_model=SourceResponse, status_code=status.HTTP_201_CREATED)
+async def create_source(
+    payload: SourceCreateRequest, session: SessionDependency, current_user: CurrentUserDependency
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    source = await _sales(session, current_user).add_source(
+        code=payload.code, name=payload.name, actor_id=current_user.id
+    )
+    await session.commit()
+    return success_response(
+        "CRM_SOURCE_CREATED",
+        data=SourceResponse.model_validate(source, from_attributes=True).model_dump(mode="json"),
+    )
+
+
+@router.get("/sources", response_model=list[SourceResponse])
+async def list_sources(session: SessionDependency, current_user: CurrentUserDependency):
+    if not can_view_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    items = await _sales(session, current_user).list_sources()
+    return success_response(
+        "CRM_SOURCE_LIST_RETRIEVED",
+        data=[
+            SourceResponse.model_validate(item, from_attributes=True).model_dump(mode="json")
+            for item in items
+        ],
+    )
+
+
+@router.post("/pipelines", response_model=PipelineResponse, status_code=status.HTTP_201_CREATED)
+async def create_pipeline(
+    payload: PipelineCreateRequest, session: SessionDependency, current_user: CurrentUserDependency
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    pipeline = await _sales(session, current_user).add_pipeline(
+        name=payload.name, stages=payload.stages, actor_id=current_user.id
+    )
+    await session.commit()
+    stages = await _sales(session, current_user).list_pipelines()
+    _, pipeline_stages = next(item for item in stages if item[0].id == pipeline.id)
+    data = PipelineResponse(
+        id=pipeline.id,
+        tenant_id=pipeline.tenant_id,
+        name=pipeline.name,
+        is_active=pipeline.is_active,
+        stages=[
+            {
+                "id": stage.id,
+                "name": stage.name,
+                "position": stage.position,
+                "probability": stage.probability,
+                "is_closed": stage.is_closed,
+            }
+            for stage in pipeline_stages
+        ],
+    ).model_dump(mode="json")
+    return success_response("CRM_PIPELINE_CREATED", data=data)
+
+
+@router.get("/pipelines", response_model=list[PipelineResponse])
+async def list_pipelines(session: SessionDependency, current_user: CurrentUserDependency):
+    if not can_view_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    items = await _sales(session, current_user).list_pipelines()
+    data = [
+        PipelineResponse(
+            id=pipeline.id,
+            tenant_id=pipeline.tenant_id,
+            name=pipeline.name,
+            is_active=pipeline.is_active,
+            stages=[
+                {
+                    "id": stage.id,
+                    "name": stage.name,
+                    "position": stage.position,
+                    "probability": stage.probability,
+                    "is_closed": stage.is_closed,
+                }
+                for stage in stages
+            ],
+        ).model_dump(mode="json")
+        for pipeline, stages in items
+    ]
+    return success_response("CRM_PIPELINE_LIST_RETRIEVED", data=data)
+
+
+@router.post("/leads", response_model=LeadResponse, status_code=status.HTTP_201_CREATED)
+async def create_lead(
+    payload: LeadCreateRequest, session: SessionDependency, current_user: CurrentUserDependency
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    lead = await _sales(session, current_user).create_lead(
+        data=payload.model_dump(), actor_id=current_user.id
+    )
+    await session.commit()
+    return success_response("CRM_LEAD_CREATED", data=_lead(lead))
+
+
+@router.get("/leads", response_model=list[LeadResponse])
+async def list_leads(
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+    page: PageQuery = 1,
+    page_size: PageSizeQuery = 20,
+    search: str | None = Query(default=None, max_length=120),
+    lead_status: str | None = Query(default=None, alias="status"),
+):
+    if not can_view_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    items = await _sales(session, current_user).list_leads(
+        page=page, page_size=page_size, search=search, status=lead_status
+    )
+    return success_response(
+        "CRM_LEAD_LIST_RETRIEVED",
+        data=[_lead(item) for item in items],
+        meta=PaginationMeta.from_total(page=page, page_size=page_size, total=len(items)),
+    )
+
+
+@router.patch("/leads/{lead_id}", response_model=LeadResponse)
+async def update_lead(
+    lead_id: UUID,
+    payload: LeadUpdateRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    service = _sales(session, current_user)
+    lead = await service.get_lead(lead_id)
+    if lead is None:
+        return error_response("CRM_LEAD_NOT_FOUND")
+    await service.update_lead(lead, payload.model_dump(exclude_unset=True), current_user.id)
+    await session.commit()
+    return success_response("CRM_LEAD_UPDATED", data=_lead(lead))
+
+
+@router.post(
+    "/opportunities", response_model=OpportunityResponse, status_code=status.HTTP_201_CREATED
+)
+async def create_opportunity(
+    payload: OpportunityCreateRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    opportunity = await _sales(session, current_user).create_opportunity(
+        data=payload.model_dump(), actor_id=current_user.id
+    )
+    await session.commit()
+    return success_response("CRM_OPPORTUNITY_CREATED", data=_opportunity(opportunity))
+
+
+@router.get("/opportunities", response_model=list[OpportunityResponse])
+async def list_opportunities(
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+    page: PageQuery = 1,
+    page_size: PageSizeQuery = 20,
+    opportunity_status: str | None = Query(default=None, alias="status"),
+):
+    if not can_view_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    items = await _sales(session, current_user).list_opportunities(
+        page=page, page_size=page_size, status=opportunity_status
+    )
+    return success_response(
+        "CRM_OPPORTUNITY_LIST_RETRIEVED",
+        data=[_opportunity(item) for item in items],
+        meta=PaginationMeta.from_total(page=page, page_size=page_size, total=len(items)),
+    )
+
+
+@router.patch("/opportunities/{opportunity_id}/stage", response_model=OpportunityResponse)
+async def move_opportunity(
+    opportunity_id: UUID,
+    payload: OpportunityStageRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    opportunity = await _sales(session, current_user).move_opportunity(
+        opportunity_id,
+        stage_id=payload.stage_id,
+        status=payload.status,
+        lost_reason=payload.lost_reason,
+        actor_id=current_user.id,
+    )
+    if opportunity is None:
+        return error_response("CRM_OPPORTUNITY_NOT_FOUND")
+    await session.commit()
+    return success_response("CRM_OPPORTUNITY_STAGE_UPDATED", data=_opportunity(opportunity))
+
+
+@router.post("/activities", status_code=status.HTTP_201_CREATED)
+async def create_activity(
+    payload: ActivityCreateRequest, session: SessionDependency, current_user: CurrentUserDependency
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    if payload.lead_id is None and payload.opportunity_id is None:
+        return error_response("CRM_ACTIVITY_TARGET_REQUIRED")
+    activity = await _sales(session, current_user).create_activity(
+        data=payload.model_dump(), actor_id=current_user.id
+    )
+    await session.commit()
+    return success_response(
+        "CRM_ACTIVITY_CREATED",
+        data={
+            "id": str(activity.id),
+            "tenant_id": str(activity.tenant_id),
+            "title": activity.title,
+            "activity_type": activity.activity_type,
+        },
     )

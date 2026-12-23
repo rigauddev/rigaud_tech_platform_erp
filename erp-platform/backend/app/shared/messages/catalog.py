@@ -14,6 +14,20 @@ class MessageDefinition:
 
 
 MESSAGE_CATALOG: Final[dict[str, MessageDefinition]] = {
+    "CRM_SOURCE_CREATED": MessageDefinition("CRM_SOURCE_CREATED", 201, "Fonte de lead criada.", audit_required=True),
+    "CRM_SOURCE_LIST_RETRIEVED": MessageDefinition("CRM_SOURCE_LIST_RETRIEVED", 200, "Fontes de lead consultadas."),
+    "CRM_PIPELINE_CREATED": MessageDefinition("CRM_PIPELINE_CREATED", 201, "Funil criado.", audit_required=True),
+    "CRM_PIPELINE_LIST_RETRIEVED": MessageDefinition("CRM_PIPELINE_LIST_RETRIEVED", 200, "Funis consultados."),
+    "CRM_LEAD_CREATED": MessageDefinition("CRM_LEAD_CREATED", 201, "Lead criado.", audit_required=True),
+    "CRM_LEAD_LIST_RETRIEVED": MessageDefinition("CRM_LEAD_LIST_RETRIEVED", 200, "Leads consultados."),
+    "CRM_LEAD_UPDATED": MessageDefinition("CRM_LEAD_UPDATED", 200, "Lead atualizado.", audit_required=True),
+    "CRM_LEAD_NOT_FOUND": MessageDefinition("CRM_LEAD_NOT_FOUND", 404, "Lead não encontrado.", "warning"),
+    "CRM_OPPORTUNITY_CREATED": MessageDefinition("CRM_OPPORTUNITY_CREATED", 201, "Oportunidade criada.", audit_required=True),
+    "CRM_OPPORTUNITY_LIST_RETRIEVED": MessageDefinition("CRM_OPPORTUNITY_LIST_RETRIEVED", 200, "Oportunidades consultadas."),
+    "CRM_OPPORTUNITY_NOT_FOUND": MessageDefinition("CRM_OPPORTUNITY_NOT_FOUND", 404, "Oportunidade não encontrada.", "warning"),
+    "CRM_OPPORTUNITY_STAGE_UPDATED": MessageDefinition("CRM_OPPORTUNITY_STAGE_UPDATED", 200, "Etapa da oportunidade atualizada.", audit_required=True),
+    "CRM_ACTIVITY_CREATED": MessageDefinition("CRM_ACTIVITY_CREATED", 201, "Atividade criada.", audit_required=True),
+    "CRM_ACTIVITY_TARGET_REQUIRED": MessageDefinition("CRM_ACTIVITY_TARGET_REQUIRED", 400, "Informe um lead ou uma oportunidade para a atividade.", "warning"),
     "CUSTOMER_CREATED": MessageDefinition(
         "CUSTOMER_CREATED", 201, "Cliente criado com sucesso.", audit_required=True
     ),
