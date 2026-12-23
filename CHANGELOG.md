@@ -241,3 +241,5 @@
 - REST-001: comandos `make lint`, `make format` e `make test` passam a configurar `safe.directory` para o SDK Flutter em containers temporários.
 - DEV-010: criação de usuários passa a garantir membership padrão de empresa e filial quando existe filial matriz ativa.
 - REVIEW DEV-010: memberships de empresa e filial passam a carregar campos de auditoria básica.
+- CRM-007: fundação backend para canais oficiais Meta, com credenciais cifradas por tenant, validação de assinatura de webhook, verificação de inscrição e inbox idempotente de eventos.
+- REVIEW CRM-007: a integração externa permanece pendente até credenciais válidas, permissões Meta aprovadas e teste autorizado; nenhum token é exposto ou enviado ao frontend.
