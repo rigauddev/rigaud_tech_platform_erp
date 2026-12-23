@@ -14,6 +14,36 @@ class MessageDefinition:
 
 
 MESSAGE_CATALOG: Final[dict[str, MessageDefinition]] = {
+    "CUSTOMER_CREATED": MessageDefinition(
+        "CUSTOMER_CREATED", 201, "Cliente criado com sucesso.", audit_required=True
+    ),
+    "CUSTOMER_RETRIEVED": MessageDefinition(
+        "CUSTOMER_RETRIEVED", 200, "Cliente consultado com sucesso."
+    ),
+    "CUSTOMER_LIST_RETRIEVED": MessageDefinition(
+        "CUSTOMER_LIST_RETRIEVED", 200, "Clientes consultados com sucesso."
+    ),
+    "CUSTOMER_UPDATED": MessageDefinition(
+        "CUSTOMER_UPDATED", 200, "Cliente atualizado com sucesso.", audit_required=True
+    ),
+    "CUSTOMER_ACTIVATED": MessageDefinition(
+        "CUSTOMER_ACTIVATED", 200, "Cliente ativado com sucesso.", audit_required=True
+    ),
+    "CUSTOMER_DEACTIVATED": MessageDefinition(
+        "CUSTOMER_DEACTIVATED", 200, "Cliente inativado com sucesso.", audit_required=True
+    ),
+    "CUSTOMER_NOT_FOUND": MessageDefinition(
+        "CUSTOMER_NOT_FOUND", 404, "Cliente não encontrado.", "warning"
+    ),
+    "CUSTOMER_DOCUMENT_ALREADY_EXISTS": MessageDefinition(
+        "CUSTOMER_DOCUMENT_ALREADY_EXISTS",
+        409,
+        "Documento já cadastrado para um cliente desta empresa.",
+        "warning",
+    ),
+    "CUSTOMER_INVALID_DATA": MessageDefinition(
+        "CUSTOMER_INVALID_DATA", 400, "Dados do cliente inválidos.", "warning"
+    ),
     "CRM_SETTINGS_RETRIEVED": MessageDefinition(
         "CRM_SETTINGS_RETRIEVED", 200, "Configuração do CRM consultada com sucesso."
     ),
