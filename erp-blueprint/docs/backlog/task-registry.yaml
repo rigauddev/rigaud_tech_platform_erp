@@ -3,7 +3,7 @@ tasks:
     title: Backend — Fundação do CRM
     epic: CRM
     module: crm
-    status: review
+    status: completed
     dependencies:
       - DOC-CRM-001
       - SUPPORT-001
@@ -26,13 +26,14 @@ tasks:
       branch: feature/crm-004-backend-foundation
       commits:
         - c91c473
-      pull_request_develop: null
-      merge_commit_develop: null
+        - 05f3856
+      pull_request_develop: 64
+      merge_commit_develop: 29e9677
       pull_request_main: null
       merge_commit_main: null
       tag: null
     commit: c91c473
-    review_status: pending
+    review_status: completed
   - id: DOC-CRM-001
     title: Diagnóstico e adaptação arquitetural do CRM ao ERP
     epic: CRM
