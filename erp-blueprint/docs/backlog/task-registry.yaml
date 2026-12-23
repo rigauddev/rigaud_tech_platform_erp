@@ -21,13 +21,14 @@ tasks:
     git:
       repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
       branch: feature/crm-008-frontend-foundation
-      commits: []
+      commits:
+        - 42ce6f9
       pull_request_develop: null
       merge_commit_develop: null
       pull_request_main: null
       merge_commit_main: null
       tag: null
-    commit: null
+    commit: 42ce6f9
     review_status: pending
   - id: CRM-007
     title: Backend — Canais oficiais Meta e Webhooks
