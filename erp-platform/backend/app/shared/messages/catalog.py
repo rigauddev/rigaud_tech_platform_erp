@@ -14,33 +14,93 @@ class MessageDefinition:
 
 
 MESSAGE_CATALOG: Final[dict[str, MessageDefinition]] = {
-    "CRM_CHANNEL_CREATED": MessageDefinition("CRM_CHANNEL_CREATED", 201, "Canal CRM registrado em estado pendente.", audit_required=True),
-    "CRM_CHANNEL_INVALID_DATA": MessageDefinition("CRM_CHANNEL_INVALID_DATA", 400, "Dados do canal CRM inválidos.", "warning"),
-    "CRM_EXTERNAL_CONTACT_CREATED": MessageDefinition("CRM_EXTERNAL_CONTACT_CREATED", 201, "Contato externo criado.", audit_required=True),
-    "CRM_CONVERSATION_CREATED": MessageDefinition("CRM_CONVERSATION_CREATED", 201, "Conversa criada.", audit_required=True),
-    "CRM_CONVERSATION_LIST_RETRIEVED": MessageDefinition("CRM_CONVERSATION_LIST_RETRIEVED", 200, "Conversas consultadas."),
-    "CRM_CONVERSATION_RETRIEVED": MessageDefinition("CRM_CONVERSATION_RETRIEVED", 200, "Conversa consultada."),
-    "CRM_CONVERSATION_UPDATED": MessageDefinition("CRM_CONVERSATION_UPDATED", 200, "Conversa atualizada.", audit_required=True),
-    "CRM_CONVERSATION_ASSIGNED": MessageDefinition("CRM_CONVERSATION_ASSIGNED", 200, "Conversa atribuída.", audit_required=True),
-    "CRM_CONVERSATION_NOT_FOUND": MessageDefinition("CRM_CONVERSATION_NOT_FOUND", 404, "Conversa não encontrada.", "warning"),
-    "CRM_MESSAGE_CREATED": MessageDefinition("CRM_MESSAGE_CREATED", 201, "Mensagem registrada.", audit_required=True),
-    "CRM_MESSAGE_DUPLICATE": MessageDefinition("CRM_MESSAGE_DUPLICATE", 200, "Mensagem já registrada."),
-    "CRM_MESSAGE_LIST_RETRIEVED": MessageDefinition("CRM_MESSAGE_LIST_RETRIEVED", 200, "Mensagens consultadas."),
-    "CRM_NOTE_CREATED": MessageDefinition("CRM_NOTE_CREATED", 201, "Nota interna registrada.", audit_required=True),
-    "CRM_SOURCE_CREATED": MessageDefinition("CRM_SOURCE_CREATED", 201, "Fonte de lead criada.", audit_required=True),
-    "CRM_SOURCE_LIST_RETRIEVED": MessageDefinition("CRM_SOURCE_LIST_RETRIEVED", 200, "Fontes de lead consultadas."),
-    "CRM_PIPELINE_CREATED": MessageDefinition("CRM_PIPELINE_CREATED", 201, "Funil criado.", audit_required=True),
-    "CRM_PIPELINE_LIST_RETRIEVED": MessageDefinition("CRM_PIPELINE_LIST_RETRIEVED", 200, "Funis consultados."),
-    "CRM_LEAD_CREATED": MessageDefinition("CRM_LEAD_CREATED", 201, "Lead criado.", audit_required=True),
-    "CRM_LEAD_LIST_RETRIEVED": MessageDefinition("CRM_LEAD_LIST_RETRIEVED", 200, "Leads consultados."),
-    "CRM_LEAD_UPDATED": MessageDefinition("CRM_LEAD_UPDATED", 200, "Lead atualizado.", audit_required=True),
-    "CRM_LEAD_NOT_FOUND": MessageDefinition("CRM_LEAD_NOT_FOUND", 404, "Lead não encontrado.", "warning"),
-    "CRM_OPPORTUNITY_CREATED": MessageDefinition("CRM_OPPORTUNITY_CREATED", 201, "Oportunidade criada.", audit_required=True),
-    "CRM_OPPORTUNITY_LIST_RETRIEVED": MessageDefinition("CRM_OPPORTUNITY_LIST_RETRIEVED", 200, "Oportunidades consultadas."),
-    "CRM_OPPORTUNITY_NOT_FOUND": MessageDefinition("CRM_OPPORTUNITY_NOT_FOUND", 404, "Oportunidade não encontrada.", "warning"),
-    "CRM_OPPORTUNITY_STAGE_UPDATED": MessageDefinition("CRM_OPPORTUNITY_STAGE_UPDATED", 200, "Etapa da oportunidade atualizada.", audit_required=True),
-    "CRM_ACTIVITY_CREATED": MessageDefinition("CRM_ACTIVITY_CREATED", 201, "Atividade criada.", audit_required=True),
-    "CRM_ACTIVITY_TARGET_REQUIRED": MessageDefinition("CRM_ACTIVITY_TARGET_REQUIRED", 400, "Informe um lead ou uma oportunidade para a atividade.", "warning"),
+    "CRM_CHANNEL_CREATED": MessageDefinition(
+        "CRM_CHANNEL_CREATED", 201, "Canal CRM registrado em estado pendente.", audit_required=True
+    ),
+    "CRM_CHANNEL_INVALID_DATA": MessageDefinition(
+        "CRM_CHANNEL_INVALID_DATA", 400, "Dados do canal CRM inválidos.", "warning"
+    ),
+    "CRM_EXTERNAL_CONTACT_CREATED": MessageDefinition(
+        "CRM_EXTERNAL_CONTACT_CREATED", 201, "Contato externo criado.", audit_required=True
+    ),
+    "CRM_CONVERSATION_CREATED": MessageDefinition(
+        "CRM_CONVERSATION_CREATED", 201, "Conversa criada.", audit_required=True
+    ),
+    "CRM_CONVERSATION_LIST_RETRIEVED": MessageDefinition(
+        "CRM_CONVERSATION_LIST_RETRIEVED", 200, "Conversas consultadas."
+    ),
+    "CRM_CONVERSATION_RETRIEVED": MessageDefinition(
+        "CRM_CONVERSATION_RETRIEVED", 200, "Conversa consultada."
+    ),
+    "CRM_CONVERSATION_UPDATED": MessageDefinition(
+        "CRM_CONVERSATION_UPDATED", 200, "Conversa atualizada.", audit_required=True
+    ),
+    "CRM_CONVERSATION_ASSIGNED": MessageDefinition(
+        "CRM_CONVERSATION_ASSIGNED", 200, "Conversa atribuída.", audit_required=True
+    ),
+    "CRM_CONVERSATION_NOT_FOUND": MessageDefinition(
+        "CRM_CONVERSATION_NOT_FOUND", 404, "Conversa não encontrada.", "warning"
+    ),
+    "CRM_MESSAGE_CREATED": MessageDefinition(
+        "CRM_MESSAGE_CREATED", 201, "Mensagem registrada.", audit_required=True
+    ),
+    "CRM_MESSAGE_DUPLICATE": MessageDefinition(
+        "CRM_MESSAGE_DUPLICATE", 200, "Mensagem já registrada."
+    ),
+    "CRM_MESSAGE_LIST_RETRIEVED": MessageDefinition(
+        "CRM_MESSAGE_LIST_RETRIEVED", 200, "Mensagens consultadas."
+    ),
+    "CRM_NOTE_CREATED": MessageDefinition(
+        "CRM_NOTE_CREATED", 201, "Nota interna registrada.", audit_required=True
+    ),
+    "CRM_SOURCE_CREATED": MessageDefinition(
+        "CRM_SOURCE_CREATED", 201, "Fonte de lead criada.", audit_required=True
+    ),
+    "CRM_SOURCE_LIST_RETRIEVED": MessageDefinition(
+        "CRM_SOURCE_LIST_RETRIEVED", 200, "Fontes de lead consultadas."
+    ),
+    "CRM_PIPELINE_CREATED": MessageDefinition(
+        "CRM_PIPELINE_CREATED", 201, "Funil criado.", audit_required=True
+    ),
+    "CRM_PIPELINE_LIST_RETRIEVED": MessageDefinition(
+        "CRM_PIPELINE_LIST_RETRIEVED", 200, "Funis consultados."
+    ),
+    "CRM_LEAD_CREATED": MessageDefinition(
+        "CRM_LEAD_CREATED", 201, "Lead criado.", audit_required=True
+    ),
+    "CRM_LEAD_LIST_RETRIEVED": MessageDefinition(
+        "CRM_LEAD_LIST_RETRIEVED", 200, "Leads consultados."
+    ),
+    "CRM_LEAD_UPDATED": MessageDefinition(
+        "CRM_LEAD_UPDATED", 200, "Lead atualizado.", audit_required=True
+    ),
+    "CRM_LEAD_NOT_FOUND": MessageDefinition(
+        "CRM_LEAD_NOT_FOUND", 404, "Lead não encontrado.", "warning"
+    ),
+    "CRM_OPPORTUNITY_CREATED": MessageDefinition(
+        "CRM_OPPORTUNITY_CREATED", 201, "Oportunidade criada.", audit_required=True
+    ),
+    "CRM_OPPORTUNITY_LIST_RETRIEVED": MessageDefinition(
+        "CRM_OPPORTUNITY_LIST_RETRIEVED", 200, "Oportunidades consultadas."
+    ),
+    "CRM_OPPORTUNITY_NOT_FOUND": MessageDefinition(
+        "CRM_OPPORTUNITY_NOT_FOUND", 404, "Oportunidade não encontrada.", "warning"
+    ),
+    "CRM_OPPORTUNITY_STAGE_UPDATED": MessageDefinition(
+        "CRM_OPPORTUNITY_STAGE_UPDATED",
+        200,
+        "Etapa da oportunidade atualizada.",
+        audit_required=True,
+    ),
+    "CRM_ACTIVITY_CREATED": MessageDefinition(
+        "CRM_ACTIVITY_CREATED", 201, "Atividade criada.", audit_required=True
+    ),
+    "CRM_ACTIVITY_TARGET_REQUIRED": MessageDefinition(
+        "CRM_ACTIVITY_TARGET_REQUIRED",
+        400,
+        "Informe um lead ou uma oportunidade para a atividade.",
+        "warning",
+    ),
     "CUSTOMER_CREATED": MessageDefinition(
         "CUSTOMER_CREATED", 201, "Cliente criado com sucesso.", audit_required=True
     ),
@@ -78,7 +138,10 @@ MESSAGE_CATALOG: Final[dict[str, MessageDefinition]] = {
         "CRM_SETTINGS_CREATED", 201, "Configuração do CRM criada com sucesso.", audit_required=True
     ),
     "CRM_SETTINGS_UPDATED": MessageDefinition(
-        "CRM_SETTINGS_UPDATED", 200, "Configuração do CRM atualizada com sucesso.", audit_required=True
+        "CRM_SETTINGS_UPDATED",
+        200,
+        "Configuração do CRM atualizada com sucesso.",
+        audit_required=True,
     ),
     "API_SUCCESS": MessageDefinition("API_SUCCESS", 200, "Operação concluída com sucesso."),
     "VALIDATION_ERROR": MessageDefinition(
@@ -928,6 +991,29 @@ MESSAGE_CATALOG: Final[dict[str, MessageDefinition]] = {
         "error",
     ),
 }
+
+MESSAGE_CATALOG.update(
+    {
+        "CRM_META_PROVIDER_INVALID": MessageDefinition(
+            "CRM_META_PROVIDER_INVALID", 400, "Provedor Meta inválido.", "warning"
+        ),
+        "CRM_META_CHANNEL_CONFIGURED": MessageDefinition(
+            "CRM_META_CHANNEL_CONFIGURED",
+            201,
+            "Canal Meta configurado em estado pendente.",
+            audit_required=True,
+        ),
+        "CRM_META_CHANNELS_RETRIEVED": MessageDefinition(
+            "CRM_META_CHANNELS_RETRIEVED", 200, "Canais Meta consultados."
+        ),
+        "CRM_META_WEBHOOK_RECEIVED": MessageDefinition(
+            "CRM_META_WEBHOOK_RECEIVED", 200, "Webhook Meta recebido e idempotente."
+        ),
+        "CRM_META_WEBHOOK_INVALID": MessageDefinition(
+            "CRM_META_WEBHOOK_INVALID", 400, "Webhook Meta inválido ou não autenticado.", "warning"
+        ),
+    }
+)
 
 
 def get_message(code: str) -> MessageDefinition:
