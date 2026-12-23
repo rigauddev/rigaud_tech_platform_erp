@@ -4,6 +4,7 @@
 
 ### Added
 
+- CORE-CLIENTS-002: cadastro canônico `Customer` com CRUD paginado, isolamento por tenant, autorização, auditoria, ativação/inativação e migration `0031_customers_core`; integrações CRM, Suporte, Vendas e Restaurante permanecem em tasks próprias.
 - CORE-CLIENTS-001: especificação e ADR do cadastro canônico `Customer` compartilhado por CRM, Suporte, Vendas e Restaurante; nenhuma tabela ou API foi implementada nesta entrega.
 - CRM-004: fundação backend com configuração CRM por empresa, isolamento pelo tenant autenticado, autorização server-side, auditoria, migration `0030_crm_settings` e endpoints `/api/v1/crm/settings`; clientes, leads e conversas permanecem fora desta task.
 - DOC-CRM-001: diagnóstico do ERP e matriz de adaptação do CRM, sem implementação, registrando componentes reutilizáveis, lacunas, dependência do PR #62 e gates de aprovação.

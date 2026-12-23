@@ -5,6 +5,7 @@ from app.modules.audit.presentation.router import router as audit_router
 from app.modules.auth.presentation.router import router as auth_router
 from app.modules.categories.presentation.router import router as categories_router
 from app.modules.companies.presentation.router import router as companies_router
+from app.modules.customers.presentation.router import router as customers_router
 from app.modules.crm.presentation.router import router as crm_router
 from app.modules.inventory.presentation.receiving_router import router as receiving_router
 from app.modules.inventory.presentation.router import router as inventory_router
@@ -26,6 +27,7 @@ api_router.include_router(audit_router)
 api_router.include_router(auth_router)
 api_router.include_router(categories_router)
 api_router.include_router(companies_router)
+api_router.include_router(customers_router)
 api_router.include_router(crm_router)
 api_router.include_router(inventory_router)
 api_router.include_router(receiving_router)
