@@ -24,13 +24,13 @@ tasks:
       repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
       branch: feature/crm-006-conversations-inbox
       commits:
-        - pending
+        - 4da5c28
       pull_request_develop: null
       merge_commit_develop: null
       pull_request_main: null
       merge_commit_main: null
       tag: null
-    commit: pending
+    commit: 4da5c28
     review_status: pending
   - id: CRM-005
     title: Backend — Leads, Funis e Oportunidades
