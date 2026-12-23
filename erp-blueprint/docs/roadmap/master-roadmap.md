@@ -78,6 +78,16 @@ Sequência:
 
 ## Fase 3 — MVP Restaurante
 
+## Gate transversal — Core de Clientes
+
+Antes do CRM comercial, o produto precisa do cadastro canônico compartilhado:
+
+- `CORE-CLIENTS-001` — definição arquitetural do `Customer`.
+- `CORE-CLIENTS-002` — implementação backend, API, migration e testes.
+
+CRM, Suporte, Vendas e Restaurante devem referenciar esse cadastro por contrato,
+sem duplicar clientes por módulo.
+
 Objetivo: construir o fluxo operacional inicial de restaurante sobre o Core compartilhado.
 
 Gate concluído/em revisão: DOC-011 — Restaurant Operations Core. O domínio único será configurável para Restaurante, Bar, Lanchonete, Café, Pizzaria, Food Truck e Delivery; Gestão, Garçom, KDS, PDV e Cliente/Menu Online permanecem experiências sobre a mesma plataforma.

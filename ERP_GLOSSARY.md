@@ -8,6 +8,12 @@ Glossário oficial do domínio Rigaud Tech Platform ERP.
 
 `Company`: empresa raiz do tenant.
 
+`Customer`: cadastro canônico de uma pessoa física ou jurídica que se relaciona
+com a empresa. É compartilhado por CRM, Suporte, Vendas e Restaurante e não é
+uma identidade autenticável do ERP.
+
+`Customer Type`: classificação do cliente como `INDIVIDUAL` ou `BUSINESS`.
+
 `Deployment`: ambiente tecnico onde o ERP executa, podendo ser Cloud, On-Premise ou Hybrid.
 
 `CLOUD_SHARED`: deployment SaaS compartilhado por varios tenants.
