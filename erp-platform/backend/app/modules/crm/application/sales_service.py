@@ -1,5 +1,8 @@
 from uuid import UUID
 
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.modules.crm.infrastructure.sales_models import (
     CRMActivityModel,
     CRMLeadModel,
@@ -9,8 +12,6 @@ from app.modules.crm.infrastructure.sales_models import (
     CRMPipelineModel,
     CRMPipelineStageModel,
 )
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class CRMSalesService:
