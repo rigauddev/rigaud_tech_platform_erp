@@ -4,6 +4,7 @@
 
 ### Added
 
+- CRM-006: backend de conversas e inbox com contatos externos, mensagens, notas internas, atribuição, deduplicação, histórico e migration `0033_crm_inbox`; canais oficiais permanecem pendentes.
 - CRM-005: backend comercial com leads, fontes, funis, etapas, oportunidades, histórico de etapas e atividades, usando o `Customer` canônico e sem conversão automática ou frontend.
 - CORE-CLIENTS-002: cadastro canônico `Customer` com CRUD paginado, isolamento por tenant, autorização, auditoria, ativação/inativação e migration `0031_customers_core`; integrações CRM, Suporte, Vendas e Restaurante permanecem em tasks próprias.
 - CORE-CLIENTS-001: especificação e ADR do cadastro canônico `Customer` compartilhado por CRM, Suporte, Vendas e Restaurante; nenhuma tabela ou API foi implementada nesta entrega.

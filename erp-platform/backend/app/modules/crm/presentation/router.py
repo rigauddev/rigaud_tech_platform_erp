@@ -9,10 +9,20 @@ from app.modules.audit.application.service import AuditEventInput, AuditService
 from app.modules.audit.infrastructure.repositories import SQLAlchemyAuditEventRepository
 from app.modules.auth.domain.entities import AuthenticatedUser
 from app.modules.auth.presentation.dependencies import get_current_user
+from app.modules.crm.application.inbox_service import CRMInboxService
 from app.modules.crm.application.sales_service import CRMSalesService
 from app.modules.crm.application.service import CRMSettingsService, CRMSettingsUpdate
 from app.modules.crm.domain.permissions import can_admin_crm, can_view_crm
 from app.modules.crm.infrastructure.repository import SQLAlchemyCRMSettingsRepository
+from app.modules.crm.presentation.inbox_schemas import (
+    AssignConversationRequest,
+    ConversationCreateRequest,
+    ConversationResponse,
+    ConversationUpdateRequest,
+    ExternalContactCreateRequest,
+    MessageCreateRequest,
+    MessageResponse,
+)
 from app.modules.crm.presentation.sales_schemas import (
     ActivityCreateRequest,
     LeadCreateRequest,
@@ -109,6 +119,237 @@ def _lead(item) -> dict:
 
 def _opportunity(item) -> dict:
     return OpportunityResponse.model_validate(item, from_attributes=True).model_dump(mode="json")
+
+
+def _conversation(item) -> dict:
+    return ConversationResponse.model_validate(item, from_attributes=True).model_dump(mode="json")
+
+
+def _message(item) -> dict:
+    return MessageResponse.model_validate(item, from_attributes=True).model_dump(mode="json")
+
+
+def _inbox(session: AsyncSession, user: AuthenticatedUser) -> CRMInboxService:
+    return CRMInboxService(session, user.tenant_id)
+
+
+@router.post("/channel-accounts", status_code=status.HTTP_201_CREATED)
+async def create_channel_account(
+    payload: dict, session: SessionDependency, current_user: CurrentUserDependency
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    required = {"provider", "display_name", "external_account_id"}
+    if not required.issubset(payload):
+        return error_response("CRM_CHANNEL_INVALID_DATA")
+    channel = await _inbox(session, current_user).create_channel(
+        provider=payload["provider"],
+        display_name=payload["display_name"],
+        external_account_id=payload["external_account_id"],
+        actor_id=current_user.id,
+    )
+    await session.commit()
+    return success_response(
+        "CRM_CHANNEL_CREATED",
+        data={
+            "id": str(channel.id),
+            "provider": channel.provider,
+            "display_name": channel.display_name,
+            "status": channel.status,
+            "is_active": channel.is_active,
+        },
+    )
+
+
+@router.post("/external-contacts", status_code=status.HTTP_201_CREATED)
+async def create_external_contact(
+    payload: ExternalContactCreateRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    contact = await _inbox(session, current_user).create_contact(data=payload.model_dump())
+    await session.commit()
+    return success_response(
+        "CRM_EXTERNAL_CONTACT_CREATED",
+        data={
+            "id": str(contact.id),
+            "external_contact_id": contact.external_contact_id,
+            "display_name": contact.display_name,
+        },
+    )
+
+
+@router.post(
+    "/conversations", response_model=ConversationResponse, status_code=status.HTTP_201_CREATED
+)
+async def create_conversation(
+    payload: ConversationCreateRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    conversation = await _inbox(session, current_user).create_conversation(
+        data=payload.model_dump(), actor_id=current_user.id
+    )
+    await session.commit()
+    return success_response("CRM_CONVERSATION_CREATED", data=_conversation(conversation))
+
+
+@router.get("/conversations", response_model=list[ConversationResponse])
+async def list_conversations(
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+    page: PageQuery = 1,
+    page_size: PageSizeQuery = 20,
+    conversation_status: str | None = Query(default=None, alias="status"),
+):
+    if not can_view_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    items = await _inbox(session, current_user).list_conversations(
+        page=page, page_size=page_size, status=conversation_status
+    )
+    return success_response(
+        "CRM_CONVERSATION_LIST_RETRIEVED",
+        data=[_conversation(item) for item in items],
+        meta=PaginationMeta.from_total(page=page, page_size=page_size, total=len(items)),
+    )
+
+
+@router.get("/conversations/{conversation_id}", response_model=ConversationResponse)
+async def get_conversation(
+    conversation_id: UUID, session: SessionDependency, current_user: CurrentUserDependency
+):
+    if not can_view_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    conversation = await _inbox(session, current_user).get_conversation(conversation_id)
+    if conversation is None:
+        return error_response("CRM_CONVERSATION_NOT_FOUND")
+    return success_response("CRM_CONVERSATION_RETRIEVED", data=_conversation(conversation))
+
+
+@router.get("/conversations/{conversation_id}/messages", response_model=list[MessageResponse])
+async def list_messages(
+    conversation_id: UUID,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+    page: PageQuery = 1,
+    page_size: PageSizeQuery = 50,
+):
+    if not can_view_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    service = _inbox(session, current_user)
+    if await service.get_conversation(conversation_id) is None:
+        return error_response("CRM_CONVERSATION_NOT_FOUND")
+    items = await service.list_messages(conversation_id, page=page, page_size=page_size)
+    return success_response(
+        "CRM_MESSAGE_LIST_RETRIEVED",
+        data=[_message(item) for item in items],
+        meta=PaginationMeta.from_total(page=page, page_size=page_size, total=len(items)),
+    )
+
+
+@router.post(
+    "/conversations/{conversation_id}/messages",
+    response_model=MessageResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_message(
+    conversation_id: UUID,
+    payload: MessageCreateRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    service = _inbox(session, current_user)
+    conversation = await service.get_conversation(conversation_id)
+    if conversation is None:
+        return error_response("CRM_CONVERSATION_NOT_FOUND")
+    message, created = await service.add_message(
+        conversation, data=payload.model_dump(), author_user_id=current_user.id, internal=False
+    )
+    await session.commit()
+    return success_response(
+        "CRM_MESSAGE_CREATED" if created else "CRM_MESSAGE_DUPLICATE",
+        data=_message(message),
+        status_code=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+    )
+
+
+@router.post(
+    "/conversations/{conversation_id}/notes",
+    response_model=MessageResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_note(
+    conversation_id: UUID,
+    payload: MessageCreateRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    service = _inbox(session, current_user)
+    conversation = await service.get_conversation(conversation_id)
+    if conversation is None:
+        return error_response("CRM_CONVERSATION_NOT_FOUND")
+    message, _ = await service.add_message(
+        conversation,
+        data={
+            "body": payload.body,
+            "message_type": "NOTE",
+            "direction": "INTERNAL",
+            "status": "INTERNAL",
+            "external_message_id": None,
+        },
+        author_user_id=current_user.id,
+        internal=True,
+    )
+    await session.commit()
+    return success_response("CRM_NOTE_CREATED", data=_message(message))
+
+
+@router.post("/conversations/{conversation_id}/assign", response_model=ConversationResponse)
+async def assign_conversation(
+    conversation_id: UUID,
+    payload: AssignConversationRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    service = _inbox(session, current_user)
+    conversation = await service.get_conversation(conversation_id)
+    if conversation is None:
+        return error_response("CRM_CONVERSATION_NOT_FOUND")
+    await service.assign(
+        conversation, user_id=payload.assigned_to_user_id, actor_id=current_user.id
+    )
+    await session.commit()
+    return success_response("CRM_CONVERSATION_ASSIGNED", data=_conversation(conversation))
+
+
+@router.patch("/conversations/{conversation_id}", response_model=ConversationResponse)
+async def update_conversation(
+    conversation_id: UUID,
+    payload: ConversationUpdateRequest,
+    session: SessionDependency,
+    current_user: CurrentUserDependency,
+):
+    if not can_admin_crm(current_user):
+        return error_response("AUTH_FORBIDDEN")
+    service = _inbox(session, current_user)
+    conversation = await service.get_conversation(conversation_id)
+    if conversation is None:
+        return error_response("CRM_CONVERSATION_NOT_FOUND")
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(conversation, field, value)
+    conversation.updated_by = current_user.id
+    await session.commit()
+    return success_response("CRM_CONVERSATION_UPDATED", data=_conversation(conversation))
 
 
 @router.post("/sources", response_model=SourceResponse, status_code=status.HTTP_201_CREATED)
