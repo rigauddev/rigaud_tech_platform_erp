@@ -128,6 +128,17 @@ O Menu do Dia é publicado por filial e período de serviço. A quantidade vend�
 
 ## EPIC-RESTAURANT-PRODUCTION — Futura
 
+## EPIC-CORE-CUSTOMERS — Prerequisito compartilhado
+
+O cadastro canônico de clientes é uma dependência transversal para CRM,
+Suporte, Vendas e Restaurante. A sequência aprovada é:
+
+1. `CORE-CLIENTS-001` — Definição do Cadastro Canônico de Clientes.
+2. `CORE-CLIENTS-002` — Implementação Backend do Cadastro Canônico de Clientes.
+3. Tasks de integração por módulo, sem criar cadastros paralelos.
+
+`CRM-005` (leads e funis) permanece dependente de `CORE-CLIENTS-002`.
+
 Não implementar antes do MVP Restaurante.
 
 Escopo planejado:

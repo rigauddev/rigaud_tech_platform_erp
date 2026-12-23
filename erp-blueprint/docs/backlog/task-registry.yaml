@@ -1,4 +1,39 @@
 tasks:
+  - id: CORE-CLIENTS-001
+    title: Definição do Cadastro Canônico de Clientes
+    epic: CORE-CUSTOMERS
+    module: core
+    status: review
+    dependencies:
+      - CRM-004
+      - SUPPORT-001
+    started_at: "2026-12-23"
+    completed_at: "2026-12-23"
+    documentation:
+      - docs/core/customers-canonical.md
+      - erp-blueprint/docs/adr/0013-canonical-customer-core.md
+      - erp-blueprint/docs/adr/README.md
+      - ERP_GLOSSARY.md
+      - CHANGELOG.md
+      - erp-blueprint/docs/backlog/master-backlog.md
+      - erp-blueprint/docs/roadmap/master-roadmap.md
+      - erp-blueprint/docs/backlog/task-registry.yaml
+    academy: []
+    tests:
+      - python scripts/check_task_compliance.py --task CORE-CLIENTS-001
+      - git diff --check
+    migration: null
+    git:
+      repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
+      branch: docs/core-clients-001-canonical-customer
+      commits: []
+      pull_request_develop: null
+      merge_commit_develop: null
+      pull_request_main: null
+      merge_commit_main: null
+      tag: null
+    commit: null
+    review_status: pending
   - id: CRM-004
     title: Backend — Fundação do CRM
     epic: CRM
