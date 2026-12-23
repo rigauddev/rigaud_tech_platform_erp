@@ -26,13 +26,14 @@ tasks:
     git:
       repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
       branch: docs/core-clients-001-canonical-customer
-      commits: []
+      commits:
+        - 285c1f4
       pull_request_develop: null
       merge_commit_develop: null
       pull_request_main: null
       merge_commit_main: null
       tag: null
-    commit: null
+    commit: 285c1f4
     review_status: pending
   - id: CRM-004
     title: Backend — Fundação do CRM
