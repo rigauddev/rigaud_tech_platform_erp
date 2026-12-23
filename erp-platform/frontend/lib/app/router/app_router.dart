@@ -10,6 +10,7 @@ import '../../features/audit/presentation/audit_list_screen.dart';
 import '../../features/categories/presentation/category_detail_screen.dart';
 import '../../features/categories/presentation/category_form_screen.dart';
 import '../../features/categories/presentation/category_list_screen.dart';
+import '../../features/crm/presentation/crm_foundation_screen.dart';
 import '../../features/companies/presentation/company_detail_screen.dart';
 import '../../features/companies/presentation/company_form_screen.dart';
 import '../../features/companies/presentation/company_list_screen.dart';
@@ -88,6 +89,55 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.dashboard,
         builder: (context, state) => const DashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.crm,
+        builder: (context, state) => const CrmFoundationScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.crmLeads,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Leads'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmPipelines,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Funis'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmOpportunities,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Oportunidades'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmActivities,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Atividades'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmInbox,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Caixa de entrada'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmQuickReplies,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Respostas rápidas'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmChannels,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Canais'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmReports,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Relatórios'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmSettings,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Configurações'),
       ),
       GoRoute(
         path: AppRoutes.companies,

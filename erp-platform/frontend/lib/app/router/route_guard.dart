@@ -48,6 +48,8 @@ class RouteGuard {
         location.startsWith(AppRoutes.users) ||
         location.startsWith(AppRoutes.audit) ||
         location.startsWith(AppRoutes.demo) ||
+        location == AppRoutes.crm ||
+        location.startsWith('${AppRoutes.crm}/') ||
         location == AppRoutes.supportTeam ||
         location.startsWith('${AppRoutes.supportTeam}/') ||
         location == AppRoutes.supportManagement ||

@@ -1,4 +1,34 @@
 tasks:
+  - id: CRM-008
+    title: Flutter — Fundação visual e navegação do CRM
+    epic: CRM
+    module: crm
+    status: review
+    dependencies:
+      - CRM-007
+    started_at: "2026-12-23"
+    documentation:
+      - erp-platform/frontend/lib/features/crm/README.md
+      - docs/crm/frontend-foundation.md
+      - CHANGELOG.md
+      - erp-blueprint/docs/backlog/task-registry.yaml
+    academy: []
+    tests:
+      - docker compose --env-file .env.example run --rm --no-deps frontend flutter analyze
+      - docker compose --env-file .env.example run --rm --no-deps frontend flutter test
+      - git diff --check
+    migration: null
+    git:
+      repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
+      branch: feature/crm-008-frontend-foundation
+      commits: []
+      pull_request_develop: null
+      merge_commit_develop: null
+      pull_request_main: null
+      merge_commit_main: null
+      tag: null
+    commit: null
+    review_status: pending
   - id: CRM-007
     title: Backend — Canais oficiais Meta e Webhooks
     epic: CRM

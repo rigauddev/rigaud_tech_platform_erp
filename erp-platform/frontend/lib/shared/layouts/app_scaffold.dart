@@ -232,6 +232,7 @@ class _NavigationItems extends ConsumerWidget {
             selected:
                 currentPath.startsWith('/support') && !isSupportCustomerRoute,
           ),
+          _CrmNavigation(currentPath: currentPath),
           _NavigationTile(
             label: strings.finance,
             icon: Icons.account_balance_wallet_outlined,
@@ -250,6 +251,93 @@ class _NavigationItems extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CrmNavigation extends StatelessWidget {
+  const _CrmNavigation({required this.currentPath});
+
+  final String currentPath;
+
+  @override
+  Widget build(BuildContext context) {
+    final expanded =
+        currentPath == AppRoutes.crm ||
+        currentPath.startsWith('${AppRoutes.crm}/');
+    final selected = expanded;
+    return Column(
+      children: [
+        _NavigationTile(
+          route: AppRoutes.crm,
+          label: 'CRM',
+          icon: Icons.hub_outlined,
+          currentPath: currentPath,
+          selected: selected,
+          trailing: Icon(
+            expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+            color: selected ? AppColors.brand : null,
+          ),
+        ),
+        if (expanded)
+          Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: Column(
+              children: [
+                _SubNavigationTile(
+                  route: AppRoutes.crm,
+                  label: 'Visão geral',
+                  currentPath: currentPath,
+                ),
+                _SubNavigationTile(
+                  route: AppRoutes.crmLeads,
+                  label: 'Leads',
+                  currentPath: currentPath,
+                ),
+                _SubNavigationTile(
+                  route: AppRoutes.crmPipelines,
+                  label: 'Funis',
+                  currentPath: currentPath,
+                ),
+                _SubNavigationTile(
+                  route: AppRoutes.crmOpportunities,
+                  label: 'Oportunidades',
+                  currentPath: currentPath,
+                ),
+                _SubNavigationTile(
+                  route: AppRoutes.crmActivities,
+                  label: 'Atividades',
+                  currentPath: currentPath,
+                ),
+                _SubNavigationTile(
+                  route: AppRoutes.crmInbox,
+                  label: 'Caixa de entrada',
+                  currentPath: currentPath,
+                ),
+                _SubNavigationTile(
+                  route: AppRoutes.crmQuickReplies,
+                  label: 'Respostas rápidas',
+                  currentPath: currentPath,
+                ),
+                _SubNavigationTile(
+                  route: AppRoutes.crmChannels,
+                  label: 'Canais',
+                  currentPath: currentPath,
+                ),
+                _SubNavigationTile(
+                  route: AppRoutes.crmReports,
+                  label: 'Relatórios',
+                  currentPath: currentPath,
+                ),
+                _SubNavigationTile(
+                  route: AppRoutes.crmSettings,
+                  label: 'Configurações',
+                  currentPath: currentPath,
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
