@@ -42,6 +42,16 @@ class AppRoutes {
       '/restaurant/sectors/$sectorId/edit';
   static const audit = '/audit';
   static const demo = '/demo';
+  static const crm = '/crm';
+  static const crmLeads = '/crm/leads';
+  static const crmPipelines = '/crm/pipelines';
+  static const crmOpportunities = '/crm/opportunities';
+  static const crmActivities = '/crm/activities';
+  static const crmInbox = '/crm/inbox';
+  static const crmQuickReplies = '/crm/quick-replies';
+  static const crmChannels = '/crm/channels';
+  static const crmReports = '/crm/reports';
+  static const crmSettings = '/crm/settings';
   static const supportServices = '/support/services';
   static const supportLogin = '/support/login';
   static const supportRegister = '/support/register';

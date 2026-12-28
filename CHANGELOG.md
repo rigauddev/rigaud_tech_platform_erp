@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CRM-008: fundação visual Flutter do CRM integrada ao shell existente, com menu lateral, rotas protegidas, visão geral e telas-base sem dados fictícios.
+
 ### Added
 
 - CRM-006: backend de conversas e inbox com contatos externos, mensagens, notas internas, atribuição, deduplicação, histórico e migration `0033_crm_inbox`; canais oficiais permanecem pendentes.
