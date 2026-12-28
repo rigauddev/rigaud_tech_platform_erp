@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protótipo CRM — Rigaud Tech ERP</title>
+  <style>
+    :root { --blue:#155eef; --ink:#101828; --muted:#667085; --line:#e4e7ec; --surface:#f8fafc; --white:#fff; --green:#16803c; --orange:#b54708; }
+    * { box-sizing:border-box; } body { margin:0; font:14px Inter,Segoe UI,Arial,sans-serif; color:var(--ink); background:var(--surface); }
+    button { font:inherit; cursor:pointer; } .app { display:flex; min-height:100vh; }
+    aside { width:240px; background:#fff; border-right:1px solid var(--line); padding:20px 12px; }
+    .brand { font-size:18px; font-weight:800; padding:8px 12px 24px; color:var(--blue); } .nav-title { padding:12px; color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    .nav button { display:block; width:100%; text-align:left; border:0; background:transparent; border-radius:8px; padding:11px 12px; color:#344054; margin:2px 0; }
+    .nav button:hover,.nav button.active { color:var(--blue); background:#eaf2ff; font-weight:700; }
+    main { flex:1; min-width:0; } header { height:68px; display:flex; align-items:center; justify-content:space-between; padding:0 30px; background:#fff; border-bottom:1px solid var(--line); }
+    .crumb { color:var(--muted); } .user { color:var(--muted); } .content { padding:28px; max-width:1250px; margin:auto; }
+    .hero { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; background:linear-gradient(120deg,#eaf2ff,#fff); border:1px solid #c9dbff; border-radius:14px; padding:24px; margin-bottom:22px; }
+    h1 { margin:4px 0 8px; font-size:28px; } h2 { margin:0 0 14px; font-size:20px; } h3 { margin:0 0 7px; font-size:16px; } p { color:var(--muted); line-height:1.5; }
+    .badge { display:inline-flex; align-items:center; border-radius:999px; padding:5px 10px; font-size:12px; font-weight:700; background:#ecfdf3; color:var(--green); } .badge.pending { background:#fff7ed; color:var(--orange); }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; } .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; box-shadow:0 1px 2px #1018280d; }
+    .metric { font-size:28px; font-weight:800; margin:8px 0 4px; } .muted { color:var(--muted); } .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+    .primary,.secondary { border-radius:8px; padding:10px 14px; border:1px solid var(--blue); } .primary { background:var(--blue); color:#fff; } .secondary { color:var(--blue); background:#fff; }
+    .panel { margin-top:18px; } .table { width:100%; border-collapse:collapse; } .table th,.table td { text-align:left; padding:13px 10px; border-bottom:1px solid var(--line); } .table th { font-size:12px; color:var(--muted); }
+    .kanban { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; } .column { background:#f2f4f7; border-radius:10px; padding:12px; min-height:210px; } .column h3 { color:#475467; } .deal { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; margin:9px 0; cursor:pointer; }
+    .inbox { display:grid; grid-template-columns:280px minmax(300px,1fr) 280px; gap:12px; min-height:500px; } .conversation,.message-panel,.context { background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+    .conversation-item { padding:14px; border-bottom:1px solid var(--line); cursor:pointer; } .conversation-item.selected { background:#eaf2ff; } .messages { padding:16px; height:375px; overflow:auto; background:#f8fafc; } .bubble { max-width:76%; padding:10px 12px; border-radius:10px; margin:8px 0; background:#fff; border:1px solid var(--line); } .bubble.out { margin-left:auto; color:#fff; background:var(--blue); border-color:var(--blue); }
+    .composer { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); } .composer input { flex:1; border:1px solid var(--line); border-radius:8px; padding:10px; }
+    .screen-note { border-left:4px solid var(--blue); background:#f0f6ff; padding:14px 16px; margin-top:18px; } .hidden { display:none; }
+    @media(max-width:900px) { aside { width:190px; } .grid { grid-template-columns:repeat(2,1fr); } .kanban { grid-template-columns:repeat(2,1fr); } .inbox { grid-template-columns:1fr; } .context { min-height:180px; } }
+    @media(max-width:620px) { aside { display:none; } header { padding:0 16px; } .content { padding:16px; } .hero { display:block; } .grid,.kanban { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside><div class="brand">Rigaud Tech ERP</div><div class="nav-title">Protótipo CRM</div><nav class="nav">
+    <button data-screen="overview">Visão geral</button><button data-screen="leads">Leads</button><button data-screen="pipeline">Funil / Kanban</button><button data-screen="inbox">Caixa de entrada</button><button data-screen="channels">Canais Meta</button><button data-screen="support">Suporte relacionado</button>
+  </nav></aside>
+  <main><header><div class="crumb">ERP / CRM / <strong id="crumb">Visão geral</strong></div><div class="user">Usuário demonstrativo · Empresa atual</div></header><section class="content">
+    <div class="hero"><div><span class="badge">PROTÓTIPO INTERATIVO</span><h1 id="title">Visão geral do CRM</h1><p id="subtitle">Valide a sequência comercial e de atendimento antes da implementação real.</p><div class="actions"><button class="primary" data-go="leads">Abrir leads</button><button class="secondary" data-go="inbox">Abrir Inbox</button></div></div><div class="card"><strong>Escopo desta revisão</strong><p>Fluxo, navegação e hierarquia visual. Os dados desta página são fictícios e não chegam à API.</p></div></div>
+    <div id="screen"></div>
+  </section></main>
+</div>
+<script>
+  const screen = document.querySelector('#screen'), title = document.querySelector('#title'), subtitle = document.querySelector('#subtitle'), crumb = document.querySelector('#crumb');
+  const data = {
+    overview: {name:'Visão geral', desc:'Comece pelo lead, avance para a oportunidade e acompanhe o atendimento na Inbox.'},
+    leads: {name:'Leads', desc:'Lista, detalhe e passagem controlada para oportunidade.'},
+    'lead-detail': {name:'Detalhe do lead', desc:'Dados do lead, vínculo de cliente e próxima ação comercial.'},
+    pipeline: {name:'Funil / Kanban', desc:'A oportunidade muda de etapa somente após confirmação do backend.'},
+    inbox: {name:'Caixa de entrada', desc:'Mensagem externa, nota interna e contexto do cliente ficam claramente separados.'},
+    channels: {name:'Canais Meta', desc:'Status operacional sem expor tokens ou prometer conexão ativa.'},
+    support: {name:'Suporte relacionado', desc:'A conversa pode abrir um chamado e retornar ao mesmo contexto.'}
+  };
+  function render(name='overview') { const item=data[name]||data.overview; title.textContent='CRM · '+item.name; subtitle.textContent=item.desc; crumb.textContent=item.name; document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
+    const views={overview:overview,leads:leads,'lead-detail':leadDetail,pipeline:pipeline,inbox:inbox,channels:channels,support:support}; screen.innerHTML=views[name](); bind(); }
+  const overview=()=>`<div class="grid"><div class="card"><span class="muted">Leads novos</span><div class="metric">12</div><span class="badge">Exemplo</span></div><div class="card"><span class="muted">Oportunidades abertas</span><div class="metric">5</div><span class="badge">Exemplo</span></div><div class="card"><span class="muted">Conversas aguardando</span><div class="metric">3</div><span class="badge pending">Exemplo</span></div><div class="card"><span class="muted">Chamados relacionados</span><div class="metric">2</div><span class="badge">Exemplo</span></div></div><div class="card panel"><h2>Próxima ação</h2><p>Escolha um lead para qualificar ou abra uma conversa para contextualizar o atendimento.</p><div class="actions"><button class="primary" data-go="leads">Qualificar lead</button><button class="secondary" data-go="inbox">Atender conversa</button></div></div><div class="screen-note">Os indicadores acima são apenas amostras visuais. A tela real deverá carregar métricas autorizadas pela API.</div>`;
+  const leads=()=>`<div class="card"><div class="actions" style="margin-top:0"><input placeholder="Buscar lead..." style="flex:1;padding:10px;border:1px solid var(--line);border-radius:8px"><button class="primary" data-go="lead-detail">Novo lead</button></div><table class="table"><thead><tr><th>Nome</th><th>Origem</th><th>Status</th><th>Responsável</th></tr></thead><tbody><tr><td><button class="secondary" data-go="lead-detail">Mariana Souza</button></td><td>Instagram</td><td><span class="badge">Qualificado</span></td><td>Equipe comercial</td></tr><tr><td><button class="secondary" data-go="lead-detail">Oficina Horizonte</button></td><td>WhatsApp</td><td><span class="badge pending">Novo</span></td><td>Não atribuído</td></tr></tbody></table></div><div class="screen-note">Fluxo: lista → detalhe → criar oportunidade. Associação ao cliente canônico exige ação autorizada.</div>`;
+  const leadDetail=()=>`<div class="card"><span class="badge">Lead qualificado</span><h2>Mariana Souza</h2><p class="muted">Origem: Instagram · Responsável: Equipe comercial</p><hr><h3>Próximas ações</h3><div class="actions"><button class="primary" data-go="pipeline">Criar oportunidade</button><button class="secondary" data-go="inbox">Abrir conversa</button><button class="secondary" data-go="leads">Voltar para leads</button></div></div><div class="card panel"><h3>Cliente ERP</h3><p>Nenhum vínculo confirmado. Pesquisar e vincular cliente será uma ação explícita, sem duplicação automática.</p></div>`;
+  const pipeline=()=>`<div class="kanban"><div class="column"><h3>Entrada</h3><div class="deal" data-go="lead-detail"><strong>Oficina Horizonte</strong><p>R$ 4.800 · retorno amanhã</p></div></div><div class="column"><h3>Qualificação</h3><div class="deal"><strong>Mariana Souza</strong><p>R$ 2.400 · próxima atividade hoje</p></div></div><div class="column"><h3>Proposta</h3><div class="deal"><strong>Clínica Central</strong><p>R$ 9.200 · aguardando resposta</p></div></div><div class="column"><h3>Ganha</h3><p class="muted">Nenhuma oportunidade nesta amostra.</p></div></div><div class="screen-note">No produto, arrastar será acompanhado por confirmação da API e alternativa acessível por ação de etapa.</div>`;
+  const inbox=()=>`<div class="inbox"><div class="conversation"><div class="conversation-item selected"><strong>Mariana Souza</strong><br><span class="muted">Instagram · Tenho interesse...</span></div><div class="conversation-item"><strong>Oficina Horizonte</strong><br><span class="muted">WhatsApp · Pode enviar a proposta?</span></div><div class="conversation-item"><strong>Clínica Central</strong><br><span class="muted">WhatsApp · Nota interna pendente</span></div></div><div class="message-panel"><div style="padding:14px;border-bottom:1px solid var(--line)"><strong>Mariana Souza</strong> <span class="badge">Instagram</span></div><div class="messages"><div class="bubble">Olá, gostaria de saber mais sobre o serviço.</div><div class="bubble out">Olá, Mariana. Vou verificar a melhor opção para você.</div><div class="bubble" style="border-left:4px solid var(--orange)"><strong>Nota interna</strong><br>Confirmar faixa de orçamento antes da proposta.</div></div><div class="composer"><input placeholder="Responder ou registrar nota..."><button class="primary" data-go="support">Enviar</button></div></div><div class="context"><div style="padding:16px"><h3>Contexto</h3><p><strong>Contato:</strong> Instagram</p><p><strong>Cliente ERP:</strong> Não vinculado</p><p><strong>Lead:</strong> Qualificado</p><button class="secondary" data-go="support">Abrir chamado</button></div></div></div>`;
+  const channels=()=>`<div class="grid"><div class="card"><h3>WhatsApp Business</h3><span class="badge pending">Pendente</span><p>Credencial protegida no backend. Webhook aguardando teste autorizado.</p><button class="secondary" data-go="inbox">Ver Inbox</button></div><div class="card"><h3>Instagram Messaging</h3><span class="badge pending">Pendente</span><p>Conta profissional e permissões Meta ainda precisam ser validadas.</p><button class="secondary" data-go="inbox">Ver Inbox</button></div></div><div class="screen-note">Nunca exibir access token, app secret ou verify token nesta interface.</div>`;
+  const support=()=>`<div class="card"><span class="badge pending">Rascunho de abertura</span><h2>Chamado a partir da conversa</h2><p>Categoria, prioridade e departamento serão escolhidos conforme o contrato real do módulo Support.</p><div class="actions"><button class="primary" data-go="inbox">Confirmar e voltar à conversa</button><button class="secondary" data-go="overview">Cancelar</button></div></div><div class="card panel"><h3>Regra de integração</h3><p>Nota interna permanece interna. O protocolo só aparece depois da confirmação do backend.</p></div>`;
+  function bind(){ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>render(b.dataset.go))); document.querySelectorAll('.deal').forEach(b=>b.addEventListener('click',()=>render('lead-detail'))); }
+  document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>render(b.dataset.screen))); render();
+</script>
+</body>
+</html>

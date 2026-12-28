@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- DOC-CRM-002: fluxograma, sequência de prompts e protótipo navegável para validar o fluxo CRM antes das telas comerciais reais.
+
 - CRM-008: fundação visual Flutter do CRM integrada ao shell existente, com menu lateral, rotas protegidas, visão geral e telas-base sem dados fictícios.
 
 ### Added

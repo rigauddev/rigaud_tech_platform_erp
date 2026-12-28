@@ -1,4 +1,33 @@
 tasks:
+  - id: DOC-CRM-002
+    title: Fluxo CRM e protótipo navegável pré-implementação
+    epic: CRM
+    module: documentation
+    status: review
+    dependencies:
+      - CRM-008
+    started_at: "2026-12-28"
+    documentation:
+      - docs/crm/crm-flow-and-sequence.md
+      - docs/crm/prototype/index.html
+      - CHANGELOG.md
+      - erp-blueprint/docs/backlog/task-registry.yaml
+    academy: []
+    tests:
+      - python -m http.server 4173 --directory docs/crm/prototype
+      - git diff --check
+    migration: null
+    git:
+      repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
+      branch: docs/doc-crm-002-flow-prototype
+      commits: []
+      pull_request_develop: null
+      merge_commit_develop: null
+      pull_request_main: null
+      merge_commit_main: null
+      tag: null
+    commit: null
+    review_status: pending
   - id: CRM-008
     title: Flutter — Fundação visual e navegação do CRM
     epic: CRM
