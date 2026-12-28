@@ -43,9 +43,9 @@ RIGAUD TECH PLATFORM ERP
 │   ├── Garçons [Implementado]
 │   ├── App operacional de garçom [Planejado]
 │   ├── Menu do Dia e Disponibilidade [Implementado]
-│   ├── Cardápio [Planejado]
+│   ├── Cardápio Online público via QR [Implementado]
 │   ├── QR Code [Em review]
-│   ├── App/portal do cliente [Planejado]
+│   ├── App/portal do cliente [Parcial: cardápio público]
 │   ├── Pedidos e Garçom Responsável [Planejado]
 │   ├── Cozinha, KDS e Impressão [Planejado]
 │   ├── PDV / Caixa [Planejado]
@@ -58,6 +58,13 @@ RIGAUD TECH PLATFORM ERP
 │   ├── Caixa [Planejado]
 │   ├── Bancos [Planejado]
 │   └── Fluxo de caixa [Planejado]
+│
+├── Suporte Técnico [Em desenvolvimento]
+│   ├── Chamados e fila por prioridade/categoria [Em desenvolvimento]
+│   ├── Catálogo público e cadastro individual com email verificado [Em desenvolvimento]
+│   ├── Acesso empresarial concedido por administrador [Em desenvolvimento]
+│   ├── Chat, histórico e relatórios [Em desenvolvimento]
+│   └── Reparos e aprovação de orçamento [Em desenvolvimento]
 │
 ├── Recursos Humanos [Futuro]
 │   ├── Funcionários [Futuro]
@@ -80,9 +87,11 @@ RIGAUD TECH PLATFORM ERP
 │
 └── Administração
     ├── Assinatura [Planejado]
-    ├── Módulos [Planejado]
+    ├── Módulos e entitlements [Planejado]
     ├── Integrações [Futuro]
-    └── Deployment [Planejado]
+    ├── Deployment [Planejado]
+    ├── Wizard de instalação On-Premise [Planejado]
+    └── Licenciamento e revogação [Planejado]
 ```
 
 ## Direcoes Congeladas

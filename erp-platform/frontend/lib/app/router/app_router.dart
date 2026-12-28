@@ -10,6 +10,7 @@ import '../../features/audit/presentation/audit_list_screen.dart';
 import '../../features/categories/presentation/category_detail_screen.dart';
 import '../../features/categories/presentation/category_form_screen.dart';
 import '../../features/categories/presentation/category_list_screen.dart';
+import '../../features/crm/presentation/crm_foundation_screen.dart';
 import '../../features/companies/presentation/company_detail_screen.dart';
 import '../../features/companies/presentation/company_form_screen.dart';
 import '../../features/companies/presentation/company_list_screen.dart';
@@ -28,9 +29,19 @@ import '../../features/restaurant/presentation/restaurant_sectors_screen.dart';
 import '../../features/restaurant/presentation/restaurant_sector_form_screen.dart';
 import '../../features/restaurant/presentation/restaurant_staff_screen.dart';
 import '../../features/restaurant/presentation/restaurant_menu_availability_screen.dart';
+import '../../features/restaurant/presentation/restaurant_online_menu_screen.dart';
 import '../../features/restaurant/presentation/restaurant_table_qr_codes_screen.dart';
 import '../../features/restaurant/data/restaurant_sector_remote_data_source.dart';
 import '../../features/splash/presentation/splash_screen.dart';
+import '../../features/support/presentation/support_login_screen.dart';
+import '../../features/support/presentation/support_registration_screen.dart';
+import '../../features/support/presentation/support_services_screen.dart';
+import '../../features/support/presentation/support_portal_screen.dart';
+import '../../features/support/presentation/support_team_screen.dart';
+import '../../features/support/presentation/support_management_screen.dart';
+import '../../features/support/presentation/support_ticket_create_screen.dart';
+import '../../features/support/presentation/support_ticket_detail_screen.dart';
+import '../../features/support/presentation/support_reports_screen.dart';
 import '../../features/users/presentation/user_detail_screen.dart';
 import '../../features/users/presentation/user_form_screen.dart';
 import '../../features/users/presentation/user_list_screen.dart';
@@ -78,6 +89,55 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.dashboard,
         builder: (context, state) => const DashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.crm,
+        builder: (context, state) => const CrmFoundationScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.crmLeads,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Leads'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmPipelines,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Funis'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmOpportunities,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Oportunidades'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmActivities,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Atividades'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmInbox,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Caixa de entrada'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmQuickReplies,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Respostas rápidas'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmChannels,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Canais'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmReports,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Relatórios'),
+      ),
+      GoRoute(
+        path: AppRoutes.crmSettings,
+        builder: (context, state) =>
+            const CrmFoundationScreen(section: 'Configurações'),
       ),
       GoRoute(
         path: AppRoutes.companies,
@@ -169,6 +229,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.restaurantMenuAvailability,
         builder: (context, state) => const RestaurantMenuAvailabilityScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.restaurantOnlineMenu,
+        builder: (context, state) => RestaurantOnlineMenuScreen(
+          qrCode: state.uri.queryParameters['qr_code'] ?? '',
+        ),
       ),
       GoRoute(
         path: AppRoutes.restaurantTableQrCodes,
@@ -296,6 +362,64 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.demo,
         builder: (context, state) => const DemoDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportServices,
+        builder: (context, state) => const SupportServicesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportLogin,
+        builder: (context, state) => SupportLoginScreen(
+          initialCategoryId: state.uri.queryParameters['categoryId'],
+          initialEmail: state.uri.queryParameters['email'],
+          emailVerified: state.uri.queryParameters['verified'] == 'true',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.supportRegister,
+        builder: (context, state) => SupportRegistrationScreen(
+          initialCategoryId: state.uri.queryParameters['categoryId'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.supportPortal,
+        builder: (context, state) => SupportPortalScreen(
+          individualSession:
+              state.uri.queryParameters['session'] == 'individual',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.supportTicketCreate,
+        builder: (context, state) => SupportTicketCreateScreen(
+          individualSession:
+              state.uri.queryParameters['session'] == 'individual',
+          initialCategoryId: state.uri.queryParameters['categoryId'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.supportTeam,
+        builder: (context, state) => const SupportTeamScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportManagement,
+        builder: (context, state) => const SupportManagementScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportReports,
+        builder: (context, state) => SupportReportsScreen(
+          customerView: state.uri.queryParameters['customer'] == 'true',
+          individualSession:
+              state.uri.queryParameters['session'] == 'individual',
+        ),
+      ),
+      GoRoute(
+        path: '/support/tickets/:ticketId',
+        builder: (context, state) => SupportTicketDetailScreen(
+          ticketId: state.pathParameters['ticketId'] ?? '',
+          staffView: state.uri.queryParameters['staff'] == 'true',
+          individualSession:
+              state.uri.queryParameters['session'] == 'individual',
+        ),
       ),
       GoRoute(
         path: '${AppRoutes.audit}/:eventId',

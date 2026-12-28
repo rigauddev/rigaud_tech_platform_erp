@@ -10,6 +10,14 @@ PLATFORM_SLUG = "rigaud-platform"
 RESTAURANT_SLUG = "sabor-da-serra"
 RETAIL_SLUG = "moda-center"
 RESETTABLE_TENANT_SLUGS = (RESTAURANT_SLUG, RETAIL_SLUG)
+SUPPORT_STAFF_EMAIL = "suporte@rigaudtech.com"
+SUPPORT_BUSINESS_ADMIN_EMAIL = "admin@demo.local"
+SUPPORT_BUSINESS_REQUESTER_EMAIL = "gerente@demo.local"
+SUPPORT_INDIVIDUAL_EMAIL = "cliente.suporte@demo.local"
+SUPPORT_BUSINESS_ACCOUNT_NAME = "Restaurante Sabor da Serra"
+SUPPORT_INDIVIDUAL_ACCOUNT_NAME = "Cliente Individual Demo"
+SUPPORT_BUSINESS_TICKET_TITLE = "Erro ao cadastrar produto"
+SUPPORT_INDIVIDUAL_TICKET_TITLE = "Computador não liga"
 
 
 def valid_cnpj(seed: int) -> str:

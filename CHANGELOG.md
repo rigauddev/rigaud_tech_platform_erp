@@ -2,7 +2,26 @@
 
 ## Unreleased
 
+- DOC-CRM-002: fluxograma, sequência de prompts e protótipo navegável para validar o fluxo CRM antes das telas comerciais reais.
+
+- CRM-008: fundação visual Flutter do CRM integrada ao shell existente, com menu lateral, rotas protegidas, visão geral e telas-base sem dados fictícios.
+
 ### Added
+
+- CRM-006: backend de conversas e inbox com contatos externos, mensagens, notas internas, atribuição, deduplicação, histórico e migration `0033_crm_inbox`; canais oficiais permanecem pendentes.
+- CRM-005: backend comercial com leads, fontes, funis, etapas, oportunidades, histórico de etapas e atividades, usando o `Customer` canônico e sem conversão automática ou frontend.
+- CORE-CLIENTS-002: cadastro canônico `Customer` com CRUD paginado, isolamento por tenant, autorização, auditoria, ativação/inativação e migration `0031_customers_core`; integrações CRM, Suporte, Vendas e Restaurante permanecem em tasks próprias.
+- CORE-CLIENTS-001: especificação e ADR do cadastro canônico `Customer` compartilhado por CRM, Suporte, Vendas e Restaurante; nenhuma tabela ou API foi implementada nesta entrega.
+- CRM-004: fundação backend com configuração CRM por empresa, isolamento pelo tenant autenticado, autorização server-side, auditoria, migration `0030_crm_settings` e endpoints `/api/v1/crm/settings`; clientes, leads e conversas permanecem fora desta task.
+- DOC-CRM-001: diagnóstico do ERP e matriz de adaptação do CRM, sem implementação, registrando componentes reutilizáveis, lacunas, dependência do PR #62 e gates de aprovação.
+- SUPPORT-001: cadastro individual com verificação de email, catálogo público de serviços e concessão de acesso empresarial a usuários ERP existentes; chamados e orçamentos continuam dentro do ERP.
+- SUPPORT-001: migration `0029_support_onboarding_catalog`; códigos de verificação expiram, são limitados por tentativas e falhas no envio SMTP são reportadas explicitamente.
+- SUPPORT-001: inicia piloto de suporte técnico com contas individuais/empresariais, isolamento por conta no tenant de serviço, roteamento por habilidade/carga, prazos configuráveis e fluxo de reparo; WhatsApp integrado por API permanece futuro.
+- SUPPORT-001: adiciona seed idempotente de demonstração para atendente, clientes empresarial e individual, fila de chamados, conversa, reparo e orçamento; `make demo-support` exige `SUPPORT_SERVICE_TENANT_ID` válido e não promove automaticamente o superusuário.
+- RESTAURANT-006: cardápio público responsivo por QR Code, publicado por filial/data/período/canal, com fuso local, filtros, fotos, disponibilidade e pré-visualização pela gestão de QR Codes, sem fluxo de pedidos ou checkout.
+- RESTAURANT-006: fluxo de pedidos documenta a sequência futura 007–011, pedidos de bebidas sem mesa, configuração do PDV por filial e limites de escopo; funcionalidades futuras permanecem identificadas como planejadas.
+- DOC-013: guia tecnico e operacional para compilar e testar o cliente Flutter desktop no Windows; registra que ainda nao existe instalador de usuario final.
+- DOC-012: especificacao On-Premise para wizard de instalacao, separacao entre servicos e modulos licenciados, validade e carencia offline de licenca, revogacao remota assinada, preservacao de dados e limites de protecao contra copia.
 
 - RESTAURANT-005: QR Codes rotacionáveis para mesas, endpoint público com contexto mínimo, auditoria, seed demo seguro, tela operacional baseada no canvas aprovado e guia na Central de Ajuda.
 
@@ -38,6 +57,8 @@
 - UI-002: adicionados `make restart-backend` e `make restart-frontend` para recarga direcionada dos serviços Docker.
 
 ### Changed
+
+- SUPPORT-001: o portal oculta a abertura de chamados para aprovadores financeiros, mostra somente os resumos de orçamento autorizados e apresenta decisões em cartões que se adaptam a telas estreitas.
 
 - Correção operacional: rotas de Restaurante exigem sessão autenticada, o campo global de pesquisa foi compactado e erros de renderização passam a apresentar uma mensagem recuperável em vez de uma tela vazia.
 
@@ -224,3 +245,5 @@
 - REST-001: comandos `make lint`, `make format` e `make test` passam a configurar `safe.directory` para o SDK Flutter em containers temporários.
 - DEV-010: criação de usuários passa a garantir membership padrão de empresa e filial quando existe filial matriz ativa.
 - REVIEW DEV-010: memberships de empresa e filial passam a carregar campos de auditoria básica.
+- CRM-007: fundação backend para canais oficiais Meta, com credenciais cifradas por tenant, validação de assinatura de webhook, verificação de inscrição e inbox idempotente de eventos.
+- REVIEW CRM-007: a integração externa permanece pendente até credenciais válidas, permissões Meta aprovadas e teste autorizado; nenhum token é exposto ou enviado ao frontend.

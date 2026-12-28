@@ -20,6 +20,10 @@ class SecureStorage {
     return _read('refresh_token');
   }
 
+  Future<String?> readSupportAccessToken() {
+    return _read('support_access_token');
+  }
+
   Future<void> writeTokens({
     required String accessToken,
     required String refreshToken,
@@ -30,6 +34,14 @@ class SecureStorage {
 
   Future<void> writeAccessToken(String accessToken) async {
     await _write('access_token', accessToken);
+  }
+
+  Future<void> writeSupportAccessToken(String accessToken) async {
+    await _write('support_access_token', accessToken);
+  }
+
+  Future<void> clearSupportAccessToken() async {
+    await _delete('support_access_token');
   }
 
   Future<void> clearTokens() async {

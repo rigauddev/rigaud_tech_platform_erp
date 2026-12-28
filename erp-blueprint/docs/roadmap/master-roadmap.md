@@ -39,6 +39,12 @@ Suporte transversal:
 - Inventory Engine Domain antes da implementação REST-003.
 - Deployment & Distribution Architecture antes de ampliar distribuicao Cloud/On-Premise/Hybrid.
 - Product Documentation, Help Center & Knowledge Architecture antes de ampliar funcionalidades operacionais.
+- Windows Desktop Client Setup and Installation Testing (DOC-013) documenta
+  somente o build local de QA; nao cria um instalador distribuivel nem altera a
+  proxima task comercial DEV-011.
+- On-Premise Installation Wizard & Licensing Architecture (DOC-012) prepara uma
+  especificacao futura sem alterar a ordem comercial vigente nem a proxima task
+  oficial DEV-011.
 
 Engines planejadas:
 
@@ -72,6 +78,16 @@ Sequência:
 
 ## Fase 3 — MVP Restaurante
 
+## Gate transversal — Core de Clientes
+
+Antes do CRM comercial, o produto precisa do cadastro canônico compartilhado:
+
+- `CORE-CLIENTS-001` — definição arquitetural do `Customer`.
+- `CORE-CLIENTS-002` — implementação backend, API, migration e testes.
+
+CRM, Suporte, Vendas e Restaurante devem referenciar esse cadastro por contrato,
+sem duplicar clientes por módulo.
+
 Objetivo: construir o fluxo operacional inicial de restaurante sobre o Core compartilhado.
 
 Gate concluído/em revisão: DOC-011 — Restaurant Operations Core. O domínio único será configurável para Restaurante, Bar, Lanchonete, Café, Pizzaria, Food Truck e Delivery; Gestão, Garçom, KDS, PDV e Cliente/Menu Online permanecem experiências sobre a mesma plataforma.
@@ -83,7 +99,7 @@ Sequência:
 - Garçons.
 - Menu do Dia e Disponibilidade Comercial. ✅ RESTAURANT-004 em review.
 - QR Code da Mesa. 🔄 RESTAURANT-005 em review.
-- Cardápio Online.
+- Cardápio Online. 🔄 RESTAURANT-006 em review.
 - Pedidos, notificação ao garçom e roteamento para cozinha.
 - KDS e impressão de produção.
 - Delivery.
@@ -137,3 +153,22 @@ No MVP, a equipe publica diariamente os pratos disponíveis e a quantidade comer
 - WAL e Point-in-Time Recovery.
 - Permissões avançadas.
 - Planos e cobrança SaaS.
+
+## Piloto Independente — Suporte Técnico Rigaud
+
+SUPPORT-001 foi iniciado por solicitação explícita do produto, sem alterar a
+ordem congelada do Core Inventory, Restaurante ou Loja. O escopo aprovado está
+em `docs/support/technical-support.md` e nas ADRs 0011 e 0012:
+
+- contas de suporte para pessoas físicas e clientes empresariais, cadastro
+  individual com email verificado e acesso empresarial concedido pelo
+  administrador a usuários ERP existentes;
+- catálogo público de serviços baseado em categorias de suporte;
+- usuários empresariais associados ao tenant ERP existente, sem membership
+  adicional de ERP;
+- fila por prioridade/categoria, roteamento por competência e carga, prazos
+  mensuráveis configurados por horas úteis;
+- conversa auditável, encaminhamento manual para WhatsApp e resumo registrado;
+- reparos, orçamento versionado e autorização por papel;
+- integração bidirecional WhatsApp, partes/estoque, pagamentos e IA/RAG/MCP
+  permanecem fora deste piloto.

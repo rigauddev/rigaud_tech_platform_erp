@@ -141,8 +141,8 @@ class DevelopmentEmailOtpSender:
         try:
             with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=5) as smtp:
                 smtp.send_message(message)
-        except OSError:
-            return
+        except (OSError, smtplib.SMTPException) as exc:
+            raise MfaProviderUnavailableError("Email OTP provider unavailable.") from exc
 
 
 class DevelopmentSmsOtpSender:

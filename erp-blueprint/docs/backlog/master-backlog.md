@@ -62,6 +62,15 @@ Tasks transversais de suporte:
 - DOC-005 — Inventory Engine Domain.
 - DOC-008 — Deployment & Distribution Architecture.
 - DOC-009 — Product Documentation, Help Center & Knowledge Architecture.
+- DOC-013 — Windows Desktop Client Setup and Installation Testing.
+
+DOC-013 documenta o build local do cliente Windows e deixa explicito que ainda
+nao existe instalador distribuivel. Ela nao altera a proxima task DEV-011 nem
+implementa empacotamento ou servidor Windows On-Premise.
+- DOC-012 — On-Premise Installation Wizard & Licensing Architecture.
+
+DOC-012 e uma task documental transversal adicionada por solicitacao do produto.
+Ela nao altera a proxima task oficial DEV-011 nem reordena a sequencia comercial.
 
 Estratégia Engine-first:
 
@@ -119,6 +128,17 @@ O Menu do Dia é publicado por filial e período de serviço. A quantidade vend�
 
 ## EPIC-RESTAURANT-PRODUCTION — Futura
 
+## EPIC-CORE-CUSTOMERS — Prerequisito compartilhado
+
+O cadastro canônico de clientes é uma dependência transversal para CRM,
+Suporte, Vendas e Restaurante. A sequência aprovada é:
+
+1. `CORE-CLIENTS-001` — Definição do Cadastro Canônico de Clientes.
+2. `CORE-CLIENTS-002` — Implementação Backend do Cadastro Canônico de Clientes.
+3. Tasks de integração por módulo, sem criar cadastros paralelos.
+
+`CRM-005` (leads e funis) permanece dependente de `CORE-CLIENTS-002`.
+
 Não implementar antes do MVP Restaurante.
 
 Escopo planejado:
@@ -166,3 +186,16 @@ A Loja deve reutilizar o máximo possível do Core.
 6. AI/MCP incremental.
 
 Existe cliente real aguardando Production MVP. Production Engine permanece independente do Restaurant.
+
+## EPIC-SUPPORT-PILOT — Suporte Técnico Rigaud
+
+Task independente adicionada por solicitação do produto para o piloto interno
+da Rigaud Tech. Esta inclusão não reordena as sequências congeladas acima.
+
+- SUPPORT-001 — Technical Support Pilot: contas individuais/empresariais,
+  cadastro individual com verificação de email, acesso empresarial concedido
+  pelo administrador, catálogo público de serviços, chamados, fila e
+  roteamento, mensagens, relatórios, reparos e aprovação de orçamento.
+- ADR 0011 congela a propriedade dos dados no tenant de serviço da Rigaud,
+  com isolamento obrigatório por conta de suporte. ADR 0012 registra o
+  onboarding e o catálogo sem alterar a ordem congelada do backlog.

@@ -8,6 +8,12 @@ Glossário oficial do domínio Rigaud Tech Platform ERP.
 
 `Company`: empresa raiz do tenant.
 
+`Customer`: cadastro canônico de uma pessoa física ou jurídica que se relaciona
+com a empresa. É compartilhado por CRM, Suporte, Vendas e Restaurante e não é
+uma identidade autenticável do ERP.
+
+`Customer Type`: classificação do cliente como `INDIVIDUAL` ou `BUSINESS`.
+
 `Deployment`: ambiente tecnico onde o ERP executa, podendo ser Cloud, On-Premise ou Hybrid.
 
 `CLOUD_SHARED`: deployment SaaS compartilhado por varios tenants.
@@ -42,6 +48,16 @@ Glossário oficial do domínio Rigaud Tech Platform ERP.
 
 `Sync Gateway`: componente futuro responsavel por sincronizar eventos e dados selecionados entre servidor local e cloud.
 
+`Installation Wizard`: assistente futuro que valida pre-requisitos e configura servicos de deployment, modulos licenciados e seguranca de uma instalacao.
+
+`Deployment Installation`: instancia identificavel de um deployment; nao e uma empresa/tenant e nao substitui `Company`.
+
+`License Grant`: concessao de uso assinada, com validade e entitlements associados a uma instalacao.
+
+`Offline Grace Period`: periodo limitado de operacao quando o deployment nao consegue validar ou renovar a licenca online.
+
+`Remote Revocation`: comando autenticado e assinado que suspende o acesso de uma instalacao quando ela recebe e valida o comando.
+
 ## Auth
 
 `JWT`: token assinado usado para autenticação curta.
@@ -55,6 +71,23 @@ Glossário oficial do domínio Rigaud Tech Platform ERP.
 `RBAC`: controle de acesso baseado em papéis.
 
 `Profile`: perfil funcional único do usuário, origem das permissões efetivas.
+
+## Suporte
+
+`Support Customer Account`: conta de suporte individual ou empresarial dentro
+do tenant de serviço Rigaud; não substitui `Company`.
+
+`Support Individual Identity`: credencial exclusiva do portal de suporte para
+pessoa física, sem acesso ao ERP e ativada após verificação de email.
+
+`Support Service Catalog`: catálogo público do piloto, composto por categorias
+ativas de suporte com descrições e direcionado à abertura de chamados.
+
+`Support Access Grant`: vínculo que um administrador empresarial concede a um
+usuário ERP ativo da própria empresa para atuar como solicitante no suporte.
+
+`Support Estimate`: versão auditável de orçamento vinculada a um chamado,
+elaborada e aprovada no ERP.
 
 ## Inventory
 

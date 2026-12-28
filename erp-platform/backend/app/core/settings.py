@@ -1,4 +1,5 @@
 from functools import lru_cache
+from uuid import UUID
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -59,6 +60,8 @@ class Settings(BaseSettings):
     mfa_rate_limit_attempts: int = 5
     mfa_rate_limit_window_seconds: int = 300
     mfa_required_for_superusers: bool = False
+    support_service_tenant_id: UUID | None = None
+    support_business_timezone: str = "America/Sao_Paulo"
     redis_url: str = "redis://localhost:6379/0"
     smtp_host: str = "localhost"
     smtp_port: int = 1025

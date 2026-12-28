@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.core.config import settings
 from app.database.base import Base
+from app.modules.support.infrastructure import models as support_models  # noqa: F401
 
 config = context.config
 

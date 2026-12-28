@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rigaud_tech_erp/app.dart';
 import 'package:rigaud_tech_erp/app/router/route_guard.dart';
 import 'package:rigaud_tech_erp/core/api/api_response.dart';
 import 'package:rigaud_tech_erp/features/auth/presentation/login_screen.dart';
+import 'package:rigaud_tech_erp/features/crm/presentation/crm_foundation_screen.dart';
 import 'package:rigaud_tech_erp/features/not_found/presentation/not_found_screen.dart';
 import 'package:rigaud_tech_erp/features/users/domain/user.dart';
 
@@ -57,6 +59,39 @@ void main() {
     );
 
     expect(guard.redirect('/dashboard'), '/login');
+  });
+
+  test('protege o CRM sem sessao autenticada', () {
+    const guard = RouteGuard(
+      enabled: true,
+      isAuthenticated: false,
+      isSuperuser: false,
+    );
+
+    expect(guard.redirect('/crm'), '/login');
+    expect(guard.redirect('/crm/inbox'), '/login');
+  });
+
+  testWidgets('renderiza a fundação visual do CRM sem dados inventados', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/crm',
+      routes: [
+        GoRoute(
+          path: '/crm',
+          builder: (context, state) =>
+              const CrmFoundationScreen(section: 'Canais'),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: router)),
+    );
+
+    expect(find.text('Canais'), findsWidgets);
+    expect(find.textContaining('credenciais e validação Meta'), findsOneWidget);
+    expect(find.text('Fundação visual'), findsOneWidget);
   });
 
   test('bloqueia rota administrativa de empresas para usuario comum', () {

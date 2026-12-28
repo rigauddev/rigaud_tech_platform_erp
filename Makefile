@@ -2,7 +2,7 @@ COMPOSE := docker compose --env-file .env.example
 MIN_FREE_MB ?= 20000
 WAIT_TIMEOUT ?= 240
 
-.PHONY: preflight up down restart restart-backend restart-frontend logs backend flutter shell-backend shell-db lint format test db-upgrade db-downgrade db-current db-history db-revision create-company demo demo-all demo-platform demo-users demo-restaurant demo-retail demo-scenarios demo-status demo-reset restaurant retail scenarios reset-demo playground check-task
+.PHONY: preflight up down restart restart-backend restart-frontend logs backend flutter shell-backend shell-db lint format test db-upgrade db-downgrade db-current db-history db-revision create-company demo demo-all demo-platform demo-users demo-restaurant demo-retail demo-support demo-scenarios demo-status demo-reset restaurant retail scenarios reset-demo playground check-task
 
 preflight:
 	@echo "Checking Docker daemon..."
@@ -98,6 +98,9 @@ demo-restaurant:
 
 demo-retail:
 	$(COMPOSE) exec backend python -m app.shared.demo.cli retail
+
+demo-support:
+	$(COMPOSE) exec backend python -m app.shared.demo.cli support
 
 demo-scenarios:
 	$(COMPOSE) exec backend python -m app.shared.demo.cli scenarios
