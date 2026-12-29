@@ -21,13 +21,14 @@ tasks:
     git:
       repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
       branch: feature/crm-009-frontend-sales
-      commits: []
+      commits:
+        - 4c7fe95
       pull_request_develop: null
       merge_commit_develop: null
       pull_request_main: null
       merge_commit_main: null
       tag: null
-    commit: null
+    commit: 4c7fe95
     review_status: in_progress
   - id: DOC-CRM-002
     title: Fluxo CRM e protótipo navegável pré-implementação
