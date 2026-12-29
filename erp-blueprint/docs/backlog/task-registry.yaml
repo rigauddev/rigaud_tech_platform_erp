@@ -1,4 +1,34 @@
 tasks:
+  - id: CRM-009
+    title: Flutter - Leads, oportunidades, Kanban e atividades
+    epic: CRM
+    module: crm
+    status: review
+    dependencies:
+      - CRM-008
+    started_at: "2026-12-28"
+    documentation:
+      - erp-platform/frontend/lib/features/crm/README.md
+      - docs/crm/frontend-sales.md
+      - CHANGELOG.md
+      - erp-blueprint/docs/backlog/task-registry.yaml
+    academy: []
+    tests:
+      - docker compose --env-file .env.example run --rm --no-deps frontend flutter analyze
+      - docker compose --env-file .env.example run --rm --no-deps frontend flutter test
+      - git diff --check
+    migration: null
+    git:
+      repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
+      branch: feature/crm-009-frontend-sales
+      commits: []
+      pull_request_develop: null
+      merge_commit_develop: null
+      pull_request_main: null
+      merge_commit_main: null
+      tag: null
+    commit: null
+    review_status: in_progress
   - id: DOC-CRM-002
     title: Fluxo CRM e protótipo navegável pré-implementação
     epic: CRM

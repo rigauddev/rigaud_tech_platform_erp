@@ -11,6 +11,7 @@ import '../../features/categories/presentation/category_detail_screen.dart';
 import '../../features/categories/presentation/category_form_screen.dart';
 import '../../features/categories/presentation/category_list_screen.dart';
 import '../../features/crm/presentation/crm_foundation_screen.dart';
+import '../../features/crm/presentation/crm_sales_screens.dart';
 import '../../features/companies/presentation/company_detail_screen.dart';
 import '../../features/companies/presentation/company_form_screen.dart';
 import '../../features/companies/presentation/company_list_screen.dart';
@@ -96,23 +97,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.crmLeads,
-        builder: (context, state) =>
-            const CrmFoundationScreen(section: 'Leads'),
+        builder: (context, state) => const CrmLeadsScreen(),
       ),
       GoRoute(
         path: AppRoutes.crmPipelines,
-        builder: (context, state) =>
-            const CrmFoundationScreen(section: 'Funis'),
+        builder: (context, state) => const CrmPipelineScreen(),
       ),
       GoRoute(
         path: AppRoutes.crmOpportunities,
-        builder: (context, state) =>
-            const CrmFoundationScreen(section: 'Oportunidades'),
+        builder: (context, state) => const CrmOpportunitiesScreen(),
       ),
       GoRoute(
         path: AppRoutes.crmActivities,
-        builder: (context, state) =>
-            const CrmFoundationScreen(section: 'Atividades'),
+        builder: (context, state) => const CrmActivitiesScreen(),
       ),
       GoRoute(
         path: AppRoutes.crmInbox,

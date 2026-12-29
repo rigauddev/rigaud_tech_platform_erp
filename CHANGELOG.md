@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- CRM-009: telas Flutter comerciais conectadas às APIs de leads, oportunidades e funil, com layout adaptativo para desktop, tablet e mobile; atividades aguardam endpoint de listagem.
+
+## Unreleased
+
 - DOC-CRM-002: fluxograma, sequência de prompts e protótipo navegável para validar o fluxo CRM antes das telas comerciais reais.
 
 - CRM-008: fundação visual Flutter do CRM integrada ao shell existente, com menu lateral, rotas protegidas, visão geral e telas-base sem dados fictícios.
