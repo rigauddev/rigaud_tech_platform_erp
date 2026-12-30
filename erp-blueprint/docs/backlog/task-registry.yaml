@@ -21,13 +21,14 @@ tasks:
     git:
       repository: https://github.com/rigauddev/rigaud_tech_platform_erp.git
       branch: feature/crm-010-frontend-inbox
-      commits: []
+      commits:
+        - a602f33
       pull_request_develop: null
       merge_commit_develop: null
       pull_request_main: null
       merge_commit_main: null
       tag: null
-    commit: null
+    commit: a602f33
     review_status: in_progress
   - id: CRM-009
     title: Flutter - Leads, oportunidades, Kanban e atividades
