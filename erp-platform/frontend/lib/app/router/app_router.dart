@@ -11,6 +11,7 @@ import '../../features/categories/presentation/category_detail_screen.dart';
 import '../../features/categories/presentation/category_form_screen.dart';
 import '../../features/categories/presentation/category_list_screen.dart';
 import '../../features/crm/presentation/crm_foundation_screen.dart';
+import '../../features/crm/presentation/crm_inbox_screen.dart';
 import '../../features/crm/presentation/crm_sales_screens.dart';
 import '../../features/companies/presentation/company_detail_screen.dart';
 import '../../features/companies/presentation/company_form_screen.dart';
@@ -113,8 +114,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.crmInbox,
-        builder: (context, state) =>
-            const CrmFoundationScreen(section: 'Caixa de entrada'),
+        builder: (context, state) => const CrmInboxScreen(),
       ),
       GoRoute(
         path: AppRoutes.crmQuickReplies,
