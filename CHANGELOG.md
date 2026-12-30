@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CRM-010: caixa de entrada Flutter responsiva com conversas, mensagens, respostas, notas internas, status, prioridade e atribuição; usa os endpoints existentes e não adiciona infraestrutura de tempo real.
+
 - CRM-009: telas Flutter comerciais conectadas às APIs de leads, oportunidades e funil, com layout adaptativo para desktop, tablet e mobile; atividades aguardam endpoint de listagem.
 
 ## Unreleased
